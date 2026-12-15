@@ -86,7 +86,8 @@ fun PhaseSwitcherOverlay(
     onSelect: (Int) -> Unit,
     themeActions: (Theme) -> List<ThemeAction>,
 ) {
-    val entries = remember(themes) { themes.map { SwitcherEntry(it, null) } + ArcExtra.entries.map { SwitcherEntry(null, it) } }
+    val extras = LocalArcExtras.current
+    val entries = remember(themes, extras) { themes.map { SwitcherEntry(it, null) } + extras.map { SwitcherEntry(null, it) } }
     val active = themes.indexOfFirst { it.id == activeThemeId }.coerceAtLeast(0)
     if (themes.isEmpty()) {
         ThemeArcOverlay(state, themes, activeThemeId, side, onSelect, themeActions)

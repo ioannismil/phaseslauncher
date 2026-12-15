@@ -28,6 +28,7 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -379,7 +381,8 @@ fun ThemeArcOverlay(
         if (highlighted != null) haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
     }
     var menuIndex by remember { mutableStateOf<Int?>(null) }
-    val count = themes.size + ArcExtra.entries.size // themes, then "New theme" and "Settings"
+    val extras = LocalArcExtras.current
+    val count = themes.size + extras.size // themes, then the extras
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -432,7 +435,7 @@ fun ThemeArcOverlay(
         val rightSide = side == SwitcherSide.Right
         repeat(count) { index ->
             val theme = themes.getOrNull(index)
-            val extra = if (theme == null) ArcExtra.entries.getOrNull(index - themes.size) else null
+            val extra = if (theme == null) extras.getOrNull(index - themes.size) else null
             val target = geometry.positions[index]
             val isHighlighted = highlighted == index
             val scale by animateFloatAsState(if (isHighlighted) 1.3f else 1f, label = "arcScale")
@@ -488,11 +491,19 @@ fun ThemeArcOverlay(
     }
 }
 
-/** Non-theme items at the end of the arc, in order. Their arc index is `themes.size + ordinal`. */
+/** Non-theme items after the phases. Which ones show, in order, is [LocalArcExtras]. */
 enum class ArcExtra(@StringRes override val labelRes: Int, val icon: ImageVector) : Labeled {
+    /** Opens search, as the drawer's search bar does (optional, Settings → Phase switcher). */
+    Search(R.string.search, Icons.Rounded.Search),
     NewTheme(R.string.new_theme, Icons.Rounded.Add),
     Settings(R.string.settings, Icons.Outlined.Settings),
 }
+
+/** The extras shown after the phases, in order; an item's index is `themes.size + its position here`. */
+val LocalArcExtras = compositionLocalOf { arcExtras(search = false) }
+
+fun arcExtras(search: Boolean): List<ArcExtra> =
+    if (search) listOf(ArcExtra.Search, ArcExtra.NewTheme, ArcExtra.Settings) else listOf(ArcExtra.NewTheme, ArcExtra.Settings)
 
 private val ArcIconSize = 52.dp
 private val ArcLabelGap = 10.dp

@@ -775,4 +775,6 @@
     <string name="page_of">Page %1$d of %2$d</string>
     <string name="drawer_suggestions">Suggested apps</string>
     <string name="drawer_suggestions_description">The apps you use most, in a row at the top</string>
+    <string name="switcher_search">Search in the switcher</string>
+    <string name="switcher_search_on">Pick the magnifying glass, above New phase, to search apps, contacts and settings</string>
 </resources>

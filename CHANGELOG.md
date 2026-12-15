@@ -4,6 +4,9 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- *Search in the switcher* (*Settings → Phase switcher*): adds a magnifying glass just before *New phase* in the phase switcher. Slide to it and let go to search apps, contacts and settings, as from the drawer's search bar. Works in every switcher style.
+
 ## [0.3.8] - 2026-12-15
 
 ### Added
