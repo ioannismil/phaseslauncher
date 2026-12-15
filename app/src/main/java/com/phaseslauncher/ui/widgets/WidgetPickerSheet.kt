@@ -49,6 +49,8 @@ import androidx.core.graphics.drawable.toBitmap
 import com.phaseslauncher.R
 import com.phaseslauncher.data.apps.normalizedForSearch
 import com.phaseslauncher.data.widgets.WidgetRepository
+import com.phaseslauncher.ui.theme.SheetBarsFollowTheme
+import com.phaseslauncher.ui.theme.sheetProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -78,7 +80,8 @@ fun WidgetPickerSheet(
             .groupBy { it.owner }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = sheetProperties(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBarsFollowTheme()
         Column(Modifier.fillMaxHeight().navigationBarsPadding()) {
             Text(stringResource(R.string.add_a_widget_to, themeName), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp))
             OutlinedTextField(

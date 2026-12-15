@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -68,6 +69,11 @@ internal fun MagnifierSwitcher(
     SideEffect {
         val deadZone = with(density) { 24.dp.toPx() }
         state.hitTest = { f -> if (state.movedFromStart(f, deadZone)) layout.indexAt(f.y) else null }
+    }
+    // The dock sits on the edge, so the edge picks phases here; letting go where the drag began cancels.
+    DisposableEffect(state) {
+        state.cancelAtEdge = false
+        onDispose { state.cancelAtEdge = true }
     }
     val highlighted = state.highlighted
     val alpha = progress.coerceIn(0f, 1f)

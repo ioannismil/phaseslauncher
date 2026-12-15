@@ -42,7 +42,11 @@ import kotlin.math.sign
 
 private val CardOffsets = floatArrayOf(0f, 150f, 240f, 300f) // dp from the center, by distance
 private val CardScales = floatArrayOf(1f, 0.9f, 0.8f, 0.72f)
-private val CardAlphas = floatArrayOf(1f, 0.8f, 0.35f, 0f)
+
+// Cards stay opaque until they leave the stack, so a card never shows the one behind it through
+// itself; the content of cards further back is dimmed instead.
+private val CardAlphas = floatArrayOf(1f, 1f, 1f, 0f)
+private val CardContentAlphas = floatArrayOf(1f, 0.8f, 0.45f, 0.3f)
 
 @Composable
 internal fun CardSwitcher(
@@ -76,6 +80,7 @@ internal fun CardSwitcher(
                 val y = centerY + sign(d) * with(density) { interp(CardOffsets, distance).dp.toPx() }
                 val cardScale = interp(CardScales, distance)
                 val cardAlpha = interp(CardAlphas, distance) * alpha
+                val contentAlpha = interp(CardContentAlphas, distance)
                 val isFocus = index == focus
                 val accent = entry.solid
                 val ink = if (isFocus) contentColorOn(accent) else Color.White
@@ -97,7 +102,7 @@ internal fun CardSwitcher(
                         .background(if (isFocus) accent else SwitcherBackground)
                         .padding(18.dp),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.graphicsLayer { this.alpha = contentAlpha }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             PhaseDot(entry, size = 44.dp, onAccent = isFocus)
                             Spacer(Modifier.width(12.dp))

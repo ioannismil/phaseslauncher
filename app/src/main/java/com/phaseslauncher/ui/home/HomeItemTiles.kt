@@ -3,6 +3,7 @@ package com.phaseslauncher.ui.home
 import android.graphics.Rect
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.phaseslauncher.R
 import com.phaseslauncher.data.items.AppItem
 import com.phaseslauncher.data.items.FolderItem
@@ -39,6 +41,7 @@ import com.phaseslauncher.ui.components.LauncherTile
 import com.phaseslauncher.ui.components.LocalNotificationDots
 import com.phaseslauncher.ui.components.LocalShortcutHost
 import com.phaseslauncher.ui.components.TileWithMenu
+import com.phaseslauncher.ui.theme.LocalWallpaperContent
 
 /** An app, pinned shortcut or folder tile with its long-press menu. */
 @Composable
@@ -122,11 +125,15 @@ fun FolderIcon(item: FolderItem, size: Dp, background: Color) {
     val inner = size * 0.12f
     val gap = size * 0.06f
     val cell = (size - inner * 2 - gap) / 2
+    val shape = RoundedCornerShape(size * 0.3f)
     Box(
         Modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.3f))
+            .clip(shape)
             .background(background)
+            // A faint outline in the wallpaper's text color, so a light tile still shows on a light wallpaper
+            // (and a dark one on a dark wallpaper).
+            .border(1.dp, LocalWallpaperContent.current.content.copy(alpha = 0.18f), shape)
             .padding(inner),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {

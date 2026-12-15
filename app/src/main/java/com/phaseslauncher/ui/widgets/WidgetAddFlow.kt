@@ -1,10 +1,12 @@
 package com.phaseslauncher.ui.widgets
 
 import android.app.Activity
+import android.app.ActivityOptions
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.util.Log
 import com.phaseslauncher.R
 import com.phaseslauncher.data.widgets.WidgetRepository
@@ -62,11 +64,27 @@ class WidgetAddFlow(
             return
         }
         try {
-            repository.host.startAppWidgetConfigureActivityForResult(activity, id, 0, REQUEST_CONFIGURE, null)
+            repository.host.startAppWidgetConfigureActivityForResult(activity, id, 0, REQUEST_CONFIGURE, configureOptions())
         } catch (e: Exception) {
             Log.w("WidgetAddFlow", "Could not open widget configuration", e)
             place()
         }
+    }
+
+    /**
+     * The configuration screen is started through the system's IntentSender, and Android 14+ blocks
+     * that unless the launcher (the app sending it) lets the start through.
+     */
+    private fun configureOptions(): Bundle? = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA -> ActivityOptions.makeBasic()
+            .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE)
+            .toBundle()
+
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> ActivityOptions.makeBasic()
+            .setPendingIntentBackgroundActivityStartMode(@Suppress("DEPRECATION") ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+            .toBundle()
+
+        else -> null
     }
 
     private fun place() {

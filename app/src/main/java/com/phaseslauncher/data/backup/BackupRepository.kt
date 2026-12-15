@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
 import com.phaseslauncher.R
+import com.phaseslauncher.data.db.AppCustomizationEntity
 import com.phaseslauncher.data.db.FolderEntity
 import com.phaseslauncher.data.db.LauncherDatabase
 import com.phaseslauncher.data.db.ThemeEntity
@@ -30,7 +31,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Exports themes, the dock and launcher settings to a JSON file, and restores them.
+ * Exports themes, the dock, launcher settings and custom app names/icons to a JSON file, and restores them.
  * Apps are referenced by component name, so a backup restores onto another phone as long as
  * the same apps are installed; missing ones are simply not shown. Pinned shortcuts aren't included:
  * only the app that made one can pin it again.
@@ -99,6 +100,19 @@ class BackupRepository(
                 ),
             )
             .put("favorites", JSONArray(favorites))
+            // Custom app names and hand-picked icons. Older versions ignore this, so the format version stays.
+            .put(
+                "customizations",
+                JSONArray(
+                    database.customizationDao().getAll().map {
+                        JSONObject()
+                            .put("app", it.appKey)
+                            .put("label", it.label ?: JSONObject.NULL)
+                            .put("iconPack", it.iconPack ?: JSONObject.NULL)
+                            .put("iconName", it.iconName ?: JSONObject.NULL)
+                    },
+                ),
+            )
             .put(
                 "settings",
                 JSONObject()
@@ -211,6 +225,15 @@ class BackupRepository(
                 }
             }
             database.favoritesDao().setFavorites(favorites.take(ThemeDefaults.MAX_FAVORITES))
+            // Backups from before customizations were saved leave the current ones alone.
+            json.optJSONArray("customizations")?.let { customizations ->
+                val dao = database.customizationDao()
+                dao.deleteAll()
+                for (j in 0 until customizations.length()) {
+                    val c = customizations.getJSONObject(j)
+                    dao.upsert(AppCustomizationEntity(c.getString("app"), c.nullableString("label"), c.nullableString("iconPack"), c.nullableString("iconName")))
+                }
+            }
         }
         themeDaoFirstId()?.let { settings.setActiveThemeId(it) }
 
@@ -269,6 +292,8 @@ class BackupRepository(
     }
 
     private suspend fun themeDaoFirstId(): Long? = database.themeDao().getThemes().firstOrNull()?.id
+
+    private fun JSONObject.nullableString(key: String): String? = if (isNull(key)) null else optString(key).ifBlank { null }
 
     private fun JSONArray?.strings(): List<String> =
         if (this == null) emptyList() else List(length()) { getString(it) }

@@ -91,6 +91,7 @@ import com.phaseslauncher.ui.theme.imageVector
 import com.phaseslauncher.ui.theme.onWallpaper
 import com.phaseslauncher.ui.widgets.HomeWidget
 import com.phaseslauncher.ui.widgets.WidgetResizeDialog
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -366,8 +367,8 @@ private fun ItemGrid(
                     key = HomeGrid.widgetKey(w.appWidgetId),
                     cell = if (w.cellX != null && w.cellY != null) GridCell(w.cellX, w.cellY) else null,
                     width = w.spanX ?: columns,
-                    // Widgets from before the grid had cells were sized in dp.
-                    height = w.spanY ?: max(1, ((w.heightDp + WIDGET_CHROME_DP) / naturalRowDp).roundToInt()),
+                    // Until it's placed, enough rows for its height in dp; rounding down would clip it.
+                    height = w.spanY ?: max(1, ceil((w.heightDp + WIDGET_CHROME_DP) / naturalRowDp - 0.1f).toInt()),
                 )
             }
             // Unplaced widgets go above unplaced apps, whichever end the apps fill from.
@@ -531,7 +532,7 @@ private fun ItemGrid(
                                     menuState = menuState,
                                     iconSize = iconDp.dp,
                                     showLabel = layout.showLabels,
-                                    // A light tonal tile, like the system launcher's folders, readable on any wallpaper.
+                                    // A tonal tile like the system launcher's folders; FolderIcon outlines it against the wallpaper.
                                     folderBackground = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
                                     modifier = Modifier.fillMaxWidth(),
                                 )

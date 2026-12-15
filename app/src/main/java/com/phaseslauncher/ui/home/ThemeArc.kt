@@ -80,6 +80,7 @@ import com.phaseslauncher.ui.components.label
 import com.phaseslauncher.ui.theme.contentColorOn
 import com.phaseslauncher.ui.theme.imageVector
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -211,10 +212,19 @@ class ThemeArcState {
     /** Set by the switcher on screen: the item under a finger at this window position, if any. */
     internal var hitTest: ((Offset) -> Int?)? = null
 
+    /** How close to the screen edge a release cancels, in pixels; set by the edge bar. */
+    internal var edgeCancelWidth = 0f
+
+    /** False for styles whose items sit right at the edge (the magnifier), where the edge can't mean "cancel". */
+    internal var cancelAtEdge = true
+
     val highlighted: Int?
         get() {
             val f = finger ?: return null
-            return if (isDragging) hitTest?.invoke(f) else null
+            if (!isDragging) return null
+            // Sliding back to the edge and letting go cancels, whatever the style.
+            if (cancelAtEdge && abs(f.x - barAnchor.x) < edgeCancelWidth) return null
+            return hitTest?.invoke(f)
         }
 
     /** True once the finger has moved [distance] from where the drag began. */
@@ -255,6 +265,9 @@ class ThemeArcState {
 private val BarTouchWidth = 40.dp
 private val BarTouchHeight = 168.dp
 
+/** Letting go this close to the screen edge cancels the switch. */
+private val EdgeCancelWidth = 20.dp
+
 /** How much of the edge is kept from the back gesture: the most Android honors per edge. */
 private val BarExclusionHeight = 200.dp
 
@@ -277,6 +290,8 @@ fun ThemeEdgeBar(
     var origin by remember { mutableStateOf(Offset.Zero) }
     val pressed by animateFloatAsState(if (state.isOpen) 1f else 0f, label = "barPressed")
     val exclusionHeightPx = with(LocalDensity.current) { BarExclusionHeight.toPx() }
+    val edgeCancelPx = with(LocalDensity.current) { EdgeCancelWidth.toPx() }
+    SideEffect { state.edgeCancelWidth = edgeCancelPx }
 
     Box(
         modifier = modifier

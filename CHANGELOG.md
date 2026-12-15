@@ -4,6 +4,20 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+- Backups now include the custom names and icons you gave apps.
+- Letting go back at the screen edge cancels the switch in every phase switcher style, as it already did for the arc. *Magnifier*, whose icons sit on the edge, cancels where the swipe began.
+
+### Fixed
+- Widgets with a setup screen, like the clock, were removed straight after you picked them on Android 14 and newer. Their setup screen now opens.
+- New widgets get at least the height they ask for, instead of being cut off at the top and bottom.
+- Widgets switch to their light or dark look when the phone does.
+- Switching between light and dark mode, or turning the phone, no longer closes an open phase editor or menu and loses your changes.
+- Status bar icons are readable in dark mode while a sheet such as the phase editor is open.
+- In the *Card stack* switcher, the card behind no longer shows through the one in front.
+- The *Tiles* switcher names the phase you're on above the grid, not just its number of apps.
+- Folders stand out on a light wallpaper in light mode, and on a dark one in dark mode.
+
 ## [0.3.6] - 2026-11-09
 
 ### Fixed

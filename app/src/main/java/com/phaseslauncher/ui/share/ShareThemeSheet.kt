@@ -59,6 +59,8 @@ import com.phaseslauncher.data.share.ShareOptions
 import com.phaseslauncher.data.share.ThemeSharing.Companion.isPersonal
 import com.phaseslauncher.data.themes.Theme
 import com.phaseslauncher.ui.editor.ToggleRow
+import com.phaseslauncher.ui.theme.SheetBarsFollowTheme
+import com.phaseslauncher.ui.theme.sheetProperties
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -83,7 +85,8 @@ fun ShareThemeSheet(theme: Theme, actions: ShareActions, onDismiss: () -> Unit) 
     val qrSize = with(LocalDensity.current) { 280.dp.roundToPx() }
     val hasPersonal = theme.rules.any { it.rule.isPersonal() }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = sheetProperties(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBarsFollowTheme()
         Column(
             Modifier
                 .navigationBarsPadding()

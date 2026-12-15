@@ -212,7 +212,8 @@ internal fun TileSwitcher(
         val above = layout.top - with(density) { 28.dp.toPx() }
         val labelY = if (above > topInset + with(density) { 12.dp.toPx() }) above else layout.top + layout.height + with(density) { 28.dp.toPx() }
         Text(
-            phaseMeta(focus.theme),
+            // The tile shows the name too, but a finger usually covers it.
+            "${focus.label()} · ${phaseMeta(focus.theme)}",
             color = Color.White.copy(alpha = 0.85f),
             style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center,

@@ -44,6 +44,8 @@ import com.phaseslauncher.R
 import com.phaseslauncher.data.apps.AppInfo
 import com.phaseslauncher.data.apps.filterApps
 import com.phaseslauncher.ui.components.AppIcon
+import com.phaseslauncher.ui.theme.SheetBarsFollowTheme
+import com.phaseslauncher.ui.theme.sheetProperties
 
 /** Tick the apps to hide from the drawer. Hidden apps stay in themes and the dock. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,7 +63,8 @@ fun HiddenAppsSheet(
         filterApps(allApps, query).sortedByDescending { it.key in hidden }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = sheetProperties(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBarsFollowTheme()
         Column(Modifier.fillMaxHeight().navigationBarsPadding().imePadding()) {
             Text(stringResource(R.string.hidden_apps), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp))
             Text(

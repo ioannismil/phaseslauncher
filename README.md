@@ -31,7 +31,7 @@ Most launchers show you everything, all the time. **Phases** shows you what you 
 ## What it does
 
 - **Phases.** Each one has its own apps, folders, widgets, wallpaper, colors, icon pack and sound mode (sound on, vibrate, silent, do not disturb). Put apps and widgets anywhere on the grid, gaps and all. A dock of favorites stays put whichever phase you're on.
-- **Switch with a swipe.** Swipe in from the edge bar and pick a phase. Choose how they appear: an arc, an edge rail, a picker wheel, a dial, a card stack or color bands.
+- **Switch with a swipe.** Swipe in from the edge bar and pick a phase. Choose how they appear: an arc, an edge rail, a picker wheel, a dial, a card stack, color bands, tiles, a magnifier or a slider.
 - **Switch automatically.** Rules can change phase by time of day, Wi-Fi network, Bluetooth device or place.
 - **Stay focused.** A phase can hold back distracting apps and filter notifications until you switch away.
 - **Works with your automations.** Tasker, Samsung Modes and Routines and shortcuts can switch phases too.
@@ -39,7 +39,7 @@ Most launchers show you everything, all the time. **Phases** shows you what you 
 
 ## Pick your switcher
 
-Swipe in from the edge bar and the phases fan out in the style you choose in *Settings → Phase switcher → Style*. Slide to one and let go to switch.
+Swipe in from the edge bar and the phases fan out in the style you choose in *Settings → Phase switcher → Style*. Slide to one and let go to switch, or slide back to the edge to cancel. Besides the six below there are *Tiles*, *Magnifier* and *Slider*.
 
 <table align="center">
   <tr>
