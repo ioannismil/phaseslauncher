@@ -75,8 +75,10 @@ import com.phaseslauncher.data.themes.ThemeDraft
 import com.phaseslauncher.data.themes.ThemeIconKey
 import com.phaseslauncher.data.themes.ThemePreset
 import com.phaseslauncher.ui.components.AppIcon
+import com.phaseslauncher.ui.theme.SheetBarsFollowTheme
 import com.phaseslauncher.ui.theme.contentColorOn
 import com.phaseslauncher.ui.theme.imageVector
+import com.phaseslauncher.ui.theme.sheetProperties
 
 /**
  * Create or edit a theme: name, icon, accent color, and which apps it contains.
@@ -137,9 +139,11 @@ fun ThemeEditorSheet(
     }
 
     ModalBottomSheet(
+        properties = sheetProperties(),
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
+        SheetBarsFollowTheme()
         Column(
             Modifier
                 .fillMaxHeight()

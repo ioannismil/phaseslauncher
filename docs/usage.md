@@ -19,7 +19,7 @@ Everything Phases can do, and where to find it. Back to the [README](../README.m
 
 | Where | Gesture | What happens |
 |---|---|---|
-| Edge bar (right or left) | Swipe toward the middle, release on a phase | Switch phase (release back at the edge to cancel) |
+| Edge bar (right or left) | Swipe toward the middle, release on a phase | Switch phase (release back at the edge to cancel; in *Magnifier*, where the swipe began) |
 | Edge bar / phase label under the clock | Tap | Open the phase arc; tap a phase, long-press it for Edit / Delete |
 | Phase arc | Release on **+** / **Settings** | New phase / Launcher settings |
 | Anywhere on home | Swipe up / swipe down / double-tap | Configurable in Launcher settings → Gestures (default: app drawer / notifications / nothing) |

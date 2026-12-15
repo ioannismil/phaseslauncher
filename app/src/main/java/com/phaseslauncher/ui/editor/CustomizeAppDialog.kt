@@ -54,6 +54,8 @@ import com.phaseslauncher.data.apps.AppInfo
 import com.phaseslauncher.data.icons.IconPackInfo
 import com.phaseslauncher.data.icons.IconPackManager
 import com.phaseslauncher.ui.components.AppIcon
+import com.phaseslauncher.ui.theme.SheetBarsFollowTheme
+import com.phaseslauncher.ui.theme.sheetProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -152,7 +154,8 @@ private fun IconPickerSheet(
         if (q.isEmpty()) names else names.filter { it.contains(q) }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = sheetProperties(), sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        SheetBarsFollowTheme()
         Column(Modifier.fillMaxHeight().navigationBarsPadding().imePadding().padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.choose_an_icon), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 8.dp))
             if (iconPacks.size > 1) {

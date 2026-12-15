@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -69,26 +71,31 @@ fun HomeWidget(
     val host = LocalWidgetHost.current ?: return
     val density = LocalDensity.current
     var hostView by remember { mutableStateOf<LauncherWidgetHostView?>(null) }
+    // The launcher isn't recreated when light/dark changes, so rebuild the widget's views then: a widget
+    // only picks its day or night resources when it's inflated.
+    val nightMode = LocalConfiguration.current.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
 
     Box(modifier.padding(horizontal = 4.dp, vertical = 4.dp).semantics { customActions = accessibilityActions }) {
-        AndroidView(
-            factory = { context ->
-                val info = host.repository.info(widget.appWidgetId)
-                (host.repository.host.createView(context, widget.appWidgetId, info) as LauncherWidgetHostView).apply {
-                    onLongPress = { onMenuOpenChange(true) }
-                    hostView = this
-                }
-            },
-            update = { view -> view.onLongPress = { onMenuOpenChange(true) } },
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(20.dp))
-                // Tell the widget how much room it has so it can pick a fitting layout.
-                .onSizeChanged { size ->
-                    val view = hostView ?: return@onSizeChanged
-                    with(density) { host.repository.updateSize(view, size.width.toDp().value.toInt(), size.height.toDp().value.toInt()) }
+        key(nightMode) {
+            AndroidView(
+                factory = { context ->
+                    val info = host.repository.info(widget.appWidgetId)
+                    (host.repository.host.createView(context, widget.appWidgetId, info) as LauncherWidgetHostView).apply {
+                        onLongPress = { onMenuOpenChange(true) }
+                        hostView = this
+                    }
                 },
-        )
+                update = { view -> view.onLongPress = { onMenuOpenChange(true) } },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(20.dp))
+                    // Tell the widget how much room it has so it can pick a fitting layout.
+                    .onSizeChanged { size ->
+                        val view = hostView ?: return@onSizeChanged
+                        with(density) { host.repository.updateSize(view, size.width.toDp().value.toInt(), size.height.toDp().value.toInt()) }
+                    },
+            )
+        }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { onMenuOpenChange(false) }, shape = RoundedCornerShape(16.dp)) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.resize)) },

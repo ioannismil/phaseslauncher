@@ -45,6 +45,9 @@ interface CustomizationDao {
 
     @Query("DELETE FROM app_customizations WHERE app_key = :appKey")
     suspend fun delete(appKey: String)
+
+    @Query("DELETE FROM app_customizations")
+    suspend fun deleteAll()
 }
 
 @Dao

@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.phaseslauncher.R
+import com.phaseslauncher.ui.theme.SheetBarsFollowTheme
+import com.phaseslauncher.ui.theme.sheetProperties
 
 /** Opened by long-pressing empty space on the home screen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,7 +44,8 @@ fun HomeOptionsSheet(
     val res = LocalResources.current
     val context = LocalContext.current
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, properties = sheetProperties(tall = false)) {
+        SheetBarsFollowTheme(tall = false)
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(
                 stringResource(R.string.phases),

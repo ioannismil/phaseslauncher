@@ -11,9 +11,6 @@ import android.os.UserManager
 import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewConfiguration
-import androidx.annotation.StringRes
-import com.phaseslauncher.R
-import com.phaseslauncher.data.Labeled
 import com.phaseslauncher.data.db.ThemeWidgetEntity
 import com.phaseslauncher.data.db.WidgetDao
 import kotlin.math.abs
@@ -34,14 +31,6 @@ data class ThemeWidget(
     val spanX: Int? = null,
     val spanY: Int? = null,
 )
-
-/** Height presets offered when resizing a widget. */
-enum class WidgetSize(@StringRes override val labelRes: Int, val heightDp: Int) : Labeled {
-    Small(R.string.small, 110),
-    Medium(R.string.medium, 180),
-    Large(R.string.large, 260),
-    ExtraLarge(R.string.extra_large, 360),
-}
 
 /**
  * Hosts app widgets for the home screen and stores which theme each belongs to.
@@ -74,9 +63,9 @@ class WidgetRepository(context: Context, private val dao: WidgetDao) {
             .getOrDefault(false)
 
     suspend fun add(appWidgetId: Int, themeId: Long, info: AppWidgetProviderInfo, density: Float) {
-        val minHeightDp = (info.minHeight / density).roundToInt()
-        val height = WidgetSize.entries.firstOrNull { it.heightDp >= minHeightDp }?.heightDp ?: WidgetSize.Large.heightDp
-        dao.insert(ThemeWidgetEntity(appWidgetId, themeId, info.provider.flattenToString(), dao.maxPosition(themeId) + 1, height))
+        // The grid turns this into enough rows to give the widget at least its minimum height.
+        val minHeightDp = (info.minHeight / density).roundToInt().coerceAtLeast(1)
+        dao.insert(ThemeWidgetEntity(appWidgetId, themeId, info.provider.flattenToString(), dao.maxPosition(themeId) + 1, minHeightDp))
     }
 
     /** Frees an id that was allocated but never placed (e.g. configuration cancelled). */
