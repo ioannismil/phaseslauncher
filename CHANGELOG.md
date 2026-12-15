@@ -4,6 +4,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-15
+
 ### Changed
 - Settings is redesigned. It opens on a short list of areas, each showing what it's set to (for example *App drawer: Grid · See-through*), with your active phase at the top. Each area opens its own page of grouped cards. Search at the top finds any setting by name, or by a choice such as *Blurred* or *Dark*. Icon pack, themed icons and notification dots now have their own *Icons* page, and hidden apps and contact search are under *App drawer*.
 
@@ -115,7 +117,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 - A drawer with search for apps, contacts and settings, plus a calculator and unit conversions. It also has work profile and Private Space tabs, hidden apps, icon packs and themed icons.
 - Suggestions learned on the phone: apps to add to a phase, schedules to set and phases to switch to.
 
-[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.9...HEAD
+[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.10...HEAD
+[0.3.10]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.9...v0.3.10
 [0.3.9]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.8...v0.3.9
 [0.3.8]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.7...v0.3.8
 [0.3.7]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.6...v0.3.7
