@@ -32,6 +32,7 @@ Everything Phases can do, and where to find it. Back to the [README](../README.m
 | App or shortcut (grid) | Long-press → Add to folder…, or drag onto another app or a folder and hold | Put it in a folder on this phase (new or existing) |
 | App (drawer) | Long-press, then drag | Carry it to home: drop it in a cell, onto an app or folder, or onto the dock |
 | Drawer | Drag the A–Z letters on the right | Jump to apps by first letter (when sorted A–Z) |
+| Drawer (sideways pages) | Swipe left / right | Next or previous page of apps; pull down to close |
 | Folder | Tap / long-press | Open it / Rename, Ungroup. Inside: long-press an app to move it out or remove it, long-press and drag to reorder |
 | Another app's "Add to home screen" | Pick a phase | The shortcut (or widget) goes on that phase |
 | Drawer search bar | Gear | Launcher settings (bar side, phases, default home, setup) |
@@ -41,7 +42,7 @@ Everything Phases can do, and where to find it. Back to the [README](../README.m
 - **Phase switcher:** bar on the left or right edge; phase list with reorder / edit / delete / new.
 - **Clock & status bar:** time, date (with a choice of format) and battery percentage each on or off independently — any mix, e.g. only the time or only the battery (all off hides the header so apps use the full height); phase-name pill on/off (off: switch phases from the edge bar); position Left / Center / Right (the pill follows); status bar shown or hidden while Phases is on screen (swipe down from the top edge to see it briefly). The percentage in the system status bar itself can't be changed by apps.
 - **Gestures:** swipe up, swipe down and double-tap can each open the drawer, search, notifications, quick settings, lock the screen (needs the accessibility service), open the phase switcher, go to the next/previous phase, open an app, or do nothing.
-- **App drawer:** sort A–Z (with a letter rail), most used or recently installed; optionally open the keyboard whenever the drawer opens.
+- **App drawer:** sort A–Z (with a letter rail you can turn off), most used or recently installed; optionally open the keyboard whenever the drawer opens. Grid (scrolling down, or pages swiped sideways) or list layout; a solid, see-through or blurred-wallpaper background (blur needs Android 12+), optionally tinted with the current phase's color; search bar at the top or bottom; the row of suggested (most-used) apps can be turned off.
 - **Home screen:** grid columns (3–6), fit icons to the screen (icons shrink so the rows you use fit without scrolling; the icon size setting then sizes the dock), icon arrangement (where apps go until you place them yourself), icon size, app labels, notification dots, swipe down for notifications, wallpaper, default home app.
 - **Notification dots** need notification access; turning the switch on takes you to the system screen to grant it.
 - **Themed icons** (Android 13+): apps' monochrome icons, tinted with the active phase's color. Apps without one keep their own icon; icon packs and hand-picked icons take priority.

@@ -35,12 +35,14 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.InstallMobile
 import androidx.compose.material.icons.outlined.InvertColors
 import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.SettingsRemote
+import androidx.compose.material.icons.outlined.SortByAlpha
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Swipe
 import androidx.compose.material.icons.outlined.SwipeDown
@@ -49,6 +51,7 @@ import androidx.compose.material.icons.outlined.SwipeUp
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.VerticalAlignBottom
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.Widgets
@@ -94,6 +97,8 @@ import com.phaseslauncher.data.icons.IconPackInfo
 import com.phaseslauncher.data.notifications.NotificationDotsRepository
 import com.phaseslauncher.data.settings.AppearanceMode
 import com.phaseslauncher.data.settings.DateFormatOption
+import com.phaseslauncher.data.settings.DrawerBackground
+import com.phaseslauncher.data.settings.DrawerLayout
 import com.phaseslauncher.data.settings.DrawerSort
 import com.phaseslauncher.data.settings.IconArrangement
 import com.phaseslauncher.data.settings.LauncherPrefs
@@ -475,6 +480,83 @@ fun SettingsScreen(
                     if (prefs.drawerKeyboard) stringResource(R.string.the_drawer_opens_ready_to_search) else stringResource(R.string.tap_the_search_bar_to_search_the_search_gesture),
                     prefs.drawerKeyboard,
                 ) { on -> onUpdatePrefs { it.copy(drawerKeyboard = on) } }
+            }
+            item {
+                Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+                    Text(stringResource(R.string.drawer_layout), style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(8.dp))
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        DrawerLayout.entries.forEachIndexed { index, layout ->
+                            SegmentedButton(
+                                selected = layout == prefs.drawerLayout,
+                                onClick = { onUpdatePrefs { it.copy(drawerLayout = layout) } },
+                                shape = SegmentedButtonDefaults.itemShape(index, DrawerLayout.entries.size),
+                            ) { Text(layout.label, maxLines = 1) }
+                        }
+                    }
+                    if (prefs.drawerLayout == DrawerLayout.Grid) {
+                        Spacer(Modifier.height(16.dp))
+                        Text(stringResource(R.string.drawer_scroll), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(Modifier.height(8.dp))
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            listOf(false, true).forEachIndexed { index, sideways ->
+                                SegmentedButton(
+                                    selected = sideways == prefs.drawerSideways,
+                                    onClick = { onUpdatePrefs { it.copy(drawerSideways = sideways) } },
+                                    shape = SegmentedButtonDefaults.itemShape(index, 2),
+                                ) {
+                                    Text(stringResource(if (sideways) R.string.drawer_scroll_sideways else R.string.drawer_scroll_down), maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(stringResource(R.string.drawer_background), style = MaterialTheme.typography.bodyLarge)
+                    Spacer(Modifier.height(8.dp))
+                    // Blur needs Android 12.
+                    val backgrounds = DrawerBackground.entries.filter { it != DrawerBackground.Blur || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        backgrounds.forEachIndexed { index, background ->
+                            SegmentedButton(
+                                selected = background == prefs.drawerBackground,
+                                onClick = { onUpdatePrefs { it.copy(drawerBackground = background) } },
+                                shape = SegmentedButtonDefaults.itemShape(index, backgrounds.size),
+                            ) { Text(background.label, maxLines = 1) }
+                        }
+                    }
+                }
+            }
+            item {
+                SwitchOption(
+                    Icons.Outlined.Lightbulb,
+                    stringResource(R.string.drawer_suggestions),
+                    if (prefs.drawerSuggestions) stringResource(R.string.drawer_suggestions_description) else stringResource(R.string.off),
+                    prefs.drawerSuggestions,
+                ) { on -> onUpdatePrefs { it.copy(drawerSuggestions = on) } }
+            }
+            item {
+                SwitchOption(
+                    Icons.Outlined.Palette,
+                    stringResource(R.string.drawer_tint),
+                    stringResource(R.string.drawer_tint_description),
+                    prefs.drawerTint,
+                ) { on -> onUpdatePrefs { it.copy(drawerTint = on) } }
+            }
+            item {
+                SwitchOption(
+                    Icons.Outlined.SortByAlpha,
+                    stringResource(R.string.drawer_alphabet),
+                    stringResource(R.string.drawer_alphabet_description),
+                    prefs.drawerAlphabet,
+                ) { on -> onUpdatePrefs { it.copy(drawerAlphabet = on) } }
+            }
+            item {
+                SwitchOption(
+                    Icons.Outlined.VerticalAlignBottom,
+                    stringResource(R.string.drawer_search_at_bottom),
+                    stringResource(R.string.drawer_search_at_bottom_description),
+                    prefs.drawerSearchAtBottom,
+                ) { on -> onUpdatePrefs { it.copy(drawerSearchAtBottom = on) } }
             }
 
             item { SectionHeader(stringResource(R.string.apps)) }

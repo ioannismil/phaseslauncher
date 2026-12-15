@@ -756,4 +756,23 @@
         <item quantity="one">Apps · %1$d selected</item>
         <item quantity="other">Apps · %1$d selected</item>
     </plurals>
+    <string name="drawer_layout">Layout</string>
+    <string name="drawer_layout_grid">Grid</string>
+    <string name="drawer_layout_list">List</string>
+    <string name="drawer_background">Background</string>
+    <string name="drawer_background_solid">Solid</string>
+    <string name="drawer_background_see_through">See-through</string>
+    <string name="drawer_background_blur">Blurred</string>
+    <string name="drawer_tint">Phase color</string>
+    <string name="drawer_tint_description">Tint the drawer with the color of the phase you\'re on</string>
+    <string name="drawer_alphabet">A–Z index</string>
+    <string name="drawer_alphabet_description">Letters down the edge to jump through apps sorted by name</string>
+    <string name="drawer_search_at_bottom">Search bar at the bottom</string>
+    <string name="drawer_search_at_bottom_description">Within reach of your thumb</string>
+    <string name="drawer_scroll">Scroll</string>
+    <string name="drawer_scroll_down">Down</string>
+    <string name="drawer_scroll_sideways">Sideways</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="drawer_suggestions">Suggested apps</string>
+    <string name="drawer_suggestions_description">The apps you use most, in a row at the top</string>
 </resources>

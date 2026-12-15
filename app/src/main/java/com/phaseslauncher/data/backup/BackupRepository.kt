@@ -13,6 +13,8 @@ import com.phaseslauncher.data.items.ItemKeys
 import com.phaseslauncher.data.settings.AppearanceMode
 import com.phaseslauncher.data.settings.ClockPosition
 import com.phaseslauncher.data.settings.DateFormatOption
+import com.phaseslauncher.data.settings.DrawerBackground
+import com.phaseslauncher.data.settings.DrawerLayout
 import com.phaseslauncher.data.settings.DrawerSort
 import com.phaseslauncher.data.settings.GestureAction
 import com.phaseslauncher.data.settings.GestureKind
@@ -128,6 +130,13 @@ class BackupRepository(
                     .put("swipeBetweenPhases", prefs.swipeBetweenPhases)
                     .put("drawerSort", prefs.drawerSort.name)
                     .put("drawerKeyboard", prefs.drawerKeyboard)
+                    .put("drawerBackground", prefs.drawerBackground.name)
+                    .put("drawerTint", prefs.drawerTint)
+                    .put("drawerLayout", prefs.drawerLayout.name)
+                    .put("drawerAlphabet", prefs.drawerAlphabet)
+                    .put("drawerSearchAtBottom", prefs.drawerSearchAtBottom)
+                    .put("drawerSideways", prefs.drawerSideways)
+                    .put("drawerSuggestions", prefs.drawerSuggestions)
                     .put("hiddenApps", JSONArray(prefs.hiddenApps.toList()))
                     .put("iconPack", prefs.iconPack ?: JSONObject.NULL)
                     .put("themedIcons", prefs.themedIcons)
@@ -263,6 +272,13 @@ class BackupRepository(
                     swipeBetweenPhases = s.optBoolean("swipeBetweenPhases", current.swipeBetweenPhases),
                     drawerSort = DrawerSort.entries.firstOrNull { it.name == s.optString("drawerSort") } ?: current.drawerSort,
                     drawerKeyboard = s.optBoolean("drawerKeyboard", current.drawerKeyboard),
+                    drawerBackground = DrawerBackground.entries.firstOrNull { it.name == s.optString("drawerBackground") } ?: current.drawerBackground,
+                    drawerTint = s.optBoolean("drawerTint", current.drawerTint),
+                    drawerLayout = DrawerLayout.entries.firstOrNull { it.name == s.optString("drawerLayout") } ?: current.drawerLayout,
+                    drawerAlphabet = s.optBoolean("drawerAlphabet", current.drawerAlphabet),
+                    drawerSearchAtBottom = s.optBoolean("drawerSearchAtBottom", current.drawerSearchAtBottom),
+                    drawerSideways = s.optBoolean("drawerSideways", current.drawerSideways),
+                    drawerSuggestions = s.optBoolean("drawerSuggestions", current.drawerSuggestions),
                     hiddenApps = s.optJSONArray("hiddenApps").strings().toSet(),
                     iconPack = if (s.isNull("iconPack")) null else s.optString("iconPack").ifBlank { null },
                     themedIcons = s.optBoolean("themedIcons", current.themedIcons),

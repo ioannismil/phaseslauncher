@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -99,6 +100,7 @@ import com.phaseslauncher.ui.components.LocalShortcutHost
 import com.phaseslauncher.ui.components.ShortcutHost
 import com.phaseslauncher.ui.components.externalDragTracker
 import com.phaseslauncher.ui.drawer.AppDrawer
+import com.phaseslauncher.ui.drawer.DrawerLook
 import com.phaseslauncher.ui.drawer.DrawerSearchActions
 import com.phaseslauncher.ui.drawer.DrawerSwipeState
 import com.phaseslauncher.ui.editor.AddToThemesDialog
@@ -639,6 +641,14 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
                 // Only once it's really open, not while it's being pulled up.
                 openKeyboard = drawerKeyboard && drawerOpen,
                 onSortChange = { sort -> viewModel.updatePrefs { it.copy(drawerSort = sort) } },
+                look = DrawerLook(
+                    background = prefs.drawerBackground,
+                    tint = if (prefs.drawerTint) homeState.activeTheme?.accentColor?.let(::Color) else null,
+                    layout = prefs.drawerLayout,
+                    alphabet = prefs.drawerAlphabet,
+                    searchAtBottom = prefs.drawerSearchAtBottom,
+                    sideways = prefs.drawerSideways,
+                ),
             )
 
             // The app being carried from the drawer, under the finger.
