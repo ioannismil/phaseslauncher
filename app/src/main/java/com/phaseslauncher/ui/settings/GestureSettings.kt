@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -70,10 +71,10 @@ fun GestureOption(
             )
         },
         leadingContent = { Icon(icon, contentDescription = null) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        colors = ListItemDefaults.colors(containerColor = settingsCardColor()),
         modifier = Modifier
-            .clickable(onClickLabel = stringResource(R.string.change)) { if (needsService) onNeedsLockService() else picking = true }
-            .padding(horizontal = 8.dp),
+            .clip(ItemShape)
+            .clickable(onClickLabel = stringResource(R.string.change)) { if (needsService) onNeedsLockService() else picking = true },
     )
 
     if (picking) {

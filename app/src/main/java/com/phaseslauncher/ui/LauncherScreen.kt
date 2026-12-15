@@ -712,6 +712,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
                     },
                     onResetSuggestions = viewModel.prompts::resetSuggestions,
                     onClearHistory = viewModel.prompts::clearHistory,
+                    activeThemeId = homeState.activeTheme?.id,
                 )
             }
         }
