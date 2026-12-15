@@ -4,6 +4,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-15
+
 ### Added
 - *Search in the switcher* (*Settings → Phase switcher*): adds a magnifying glass just before *New phase* in the phase switcher. Slide to it and let go to search apps, contacts and settings, as from the drawer's search bar. Works in every switcher style.
 
@@ -110,7 +112,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 - A drawer with search for apps, contacts and settings, plus a calculator and unit conversions. It also has work profile and Private Space tabs, hidden apps, icon packs and themed icons.
 - Suggestions learned on the phone: apps to add to a phase, schedules to set and phases to switch to.
 
-[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.8...HEAD
+[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.9...HEAD
+[0.3.9]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.8...v0.3.9
 [0.3.8]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.7...v0.3.8
 [0.3.7]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.5...v0.3.6
