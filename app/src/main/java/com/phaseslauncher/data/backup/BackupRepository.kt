@@ -120,6 +120,7 @@ class BackupRepository(
                 JSONObject()
                     .put("switcherSide", prefs.switcherSide.name)
                     .put("switcherStyle", prefs.switcherStyle.name)
+                    .put("switcherSearch", prefs.switcherSearch)
                     .put("gridColumns", prefs.gridColumns)
                     .put("iconSize", prefs.iconSize.name)
                     .put("showLabels", prefs.showLabels)
@@ -251,6 +252,7 @@ class BackupRepository(
                 current.copy(
                     switcherSide = SwitcherSide.entries.firstOrNull { it.name == s.optString("switcherSide") } ?: current.switcherSide,
                     switcherStyle = SwitcherStyle.entries.firstOrNull { it.name == s.optString("switcherStyle") } ?: current.switcherStyle,
+                    switcherSearch = s.optBoolean("switcherSearch", current.switcherSearch),
                     gridColumns = s.optInt("gridColumns", current.gridColumns),
                     iconSize = IconSize.entries.firstOrNull { it.name == s.optString("iconSize") } ?: current.iconSize,
                     showLabels = s.optBoolean("showLabels", current.showLabels),

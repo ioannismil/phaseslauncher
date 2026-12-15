@@ -51,11 +51,12 @@ internal fun MagnifierSwitcher(
     val right = side == SwitcherSide.Right
     val width = constraints.maxWidth.toFloat()
     val height = constraints.maxHeight.toFloat()
+    val extraCount = LocalArcExtras.current.size
     val layout = with(density) {
-        remember(entries.size, state.anchor, height) {
+        remember(entries.size, extraCount, state.anchor, height) {
             railLayout(
                 count = entries.size,
-                extras = ArcExtra.entries.size,
+                extras = extraCount,
                 anchorY = state.anchor.y,
                 screenHeight = height,
                 row = 54.dp.toPx(),

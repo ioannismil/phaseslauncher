@@ -126,6 +126,8 @@ data class GestureAction(val kind: GestureKind, val appKey: String? = null) {
 data class LauncherPrefs(
     val switcherSide: SwitcherSide = SwitcherSide.Right,
     val switcherStyle: SwitcherStyle = SwitcherStyle.Arc,
+    /** A Search item in the phase switcher, just before New phase. */
+    val switcherSearch: Boolean = false,
     val gridColumns: Int = DEFAULT_COLUMNS,
     val iconSize: IconSize = IconSize.Medium,
     val showLabels: Boolean = true,
@@ -233,6 +235,7 @@ class SettingsRepository(context: Context) {
     private fun Preferences.toPrefs() = LauncherPrefs(
         switcherSide = SwitcherSide.entries.firstOrNull { it.name == this[SWITCHER_SIDE] } ?: SwitcherSide.Right,
         switcherStyle = SwitcherStyle.entries.firstOrNull { it.name == this[SWITCHER_STYLE] } ?: SwitcherStyle.Arc,
+        switcherSearch = this[SWITCHER_SEARCH] ?: false,
         gridColumns = (this[GRID_COLUMNS] ?: LauncherPrefs.DEFAULT_COLUMNS).coerceIn(LauncherPrefs.COLUMN_RANGE),
         iconSize = IconSize.entries.firstOrNull { it.name == this[ICON_SIZE] } ?: IconSize.Medium,
         showLabels = this[SHOW_LABELS] ?: true,
@@ -283,6 +286,7 @@ class SettingsRepository(context: Context) {
     private fun MutablePreferences.write(prefs: LauncherPrefs) {
         this[SWITCHER_SIDE] = prefs.switcherSide.name
         this[SWITCHER_STYLE] = prefs.switcherStyle.name
+        this[SWITCHER_SEARCH] = prefs.switcherSearch
         this[GRID_COLUMNS] = prefs.gridColumns.coerceIn(LauncherPrefs.COLUMN_RANGE)
         this[ICON_SIZE] = prefs.iconSize.name
         this[SHOW_LABELS] = prefs.showLabels
@@ -390,6 +394,7 @@ class SettingsRepository(context: Context) {
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
         val SWITCHER_SIDE = stringPreferencesKey("switcher_side")
         val SWITCHER_STYLE = stringPreferencesKey("switcher_style")
+        val SWITCHER_SEARCH = booleanPreferencesKey("switcher_search")
         val GRID_COLUMNS = intPreferencesKey("grid_columns")
         val ICON_SIZE = stringPreferencesKey("icon_size")
         val SHOW_LABELS = booleanPreferencesKey("show_labels")

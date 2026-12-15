@@ -83,11 +83,12 @@ internal fun RailSwitcher(
     val width = constraints.maxWidth.toFloat()
     val height = constraints.maxHeight.toFloat()
     val railWidth = 212.dp
+    val extraCount = LocalArcExtras.current.size
     val layout = with(density) {
-        remember(entries.size, state.anchor, height) {
+        remember(entries.size, extraCount, state.anchor, height) {
             railLayout(
                 count = entries.size,
-                extras = ArcExtra.entries.size,
+                extras = extraCount,
                 anchorY = state.anchor.y,
                 screenHeight = height,
                 row = 56.dp.toPx(),
@@ -118,8 +119,8 @@ internal fun RailSwitcher(
             .clip(if (right) RoundedCornerShape(topStart = 32.dp, bottomStart = 32.dp) else RoundedCornerShape(topEnd = 32.dp, bottomEnd = 32.dp))
             .background(SwitcherBackground),
     )
-    // The divider before "New phase".
-    val firstExtra = entries.size - ArcExtra.entries.size
+    // The divider between the phases and the extras.
+    val firstExtra = entries.size - LocalArcExtras.current.size
     Box(
         Modifier
             .placeAt(x = { (if (right) width - railPx + slide else -slide) + with(density) { 16.dp.toPx() } }, y = { layout.rowTops[firstExtra] - with(density) { 6.5.dp.toPx() } })

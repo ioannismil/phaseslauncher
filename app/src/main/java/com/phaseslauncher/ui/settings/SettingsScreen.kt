@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.SettingsRemote
 import androidx.compose.material.icons.outlined.SortByAlpha
@@ -241,6 +242,14 @@ fun SettingsScreen(
                 Option(Icons.Outlined.Swipe, stringResource(R.string.switcher_style), prefs.switcherStyle.label) {
                     showSwitcherStyles = true
                 }
+            }
+            item {
+                SwitchOption(
+                    Icons.Outlined.Search,
+                    stringResource(R.string.switcher_search),
+                    if (prefs.switcherSearch) stringResource(R.string.switcher_search_on) else stringResource(R.string.off),
+                    prefs.switcherSearch,
+                ) { on -> onUpdatePrefs { it.copy(switcherSearch = on) } }
             }
 
             item { SectionHeader(stringResource(R.string.themes)) }

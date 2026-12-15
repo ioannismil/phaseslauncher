@@ -116,11 +116,13 @@ import com.phaseslauncher.ui.home.FolderDialog
 import com.phaseslauncher.ui.home.HomeLayout
 import com.phaseslauncher.ui.home.HomeOptionsSheet
 import com.phaseslauncher.ui.home.HomeScreen
+import com.phaseslauncher.ui.home.LocalArcExtras
 import com.phaseslauncher.ui.home.LocalHomeLayout
 import com.phaseslauncher.ui.home.PhaseSwitcherOverlay
 import com.phaseslauncher.ui.home.RenameFolderDialog
 import com.phaseslauncher.ui.home.ThemeAction
 import com.phaseslauncher.ui.home.ThemeArcState
+import com.phaseslauncher.ui.home.arcExtras
 import com.phaseslauncher.ui.importer.LauncherImportDialog
 import com.phaseslauncher.ui.onboarding.OnboardingScreen
 import com.phaseslauncher.ui.settings.SettingsScreen
@@ -396,11 +398,12 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
             ThemeAction(res.getString(R.string.manage_phases), Icons.Outlined.Settings) { showSettings = true },
         )
     }
-    // Arc items are the themes in order, then the ArcExtra items ("New theme", "Settings").
+    // Arc items are the themes in order, then the extras: Search (if on), New phase, Settings.
+    val arcExtras = remember(prefs.switcherSearch) { arcExtras(search = prefs.switcherSearch) }
     val onArcItem: (Int?) -> Unit = { index ->
         arcState.close()
         val theme = index?.let { homeState.themes.getOrNull(it) }
-        val extra = index?.let { ArcExtra.entries.getOrNull(it - homeState.themes.size) }
+        val extra = index?.let { arcExtras.getOrNull(it - homeState.themes.size) }
         when {
             theme != null -> {
                 if (theme.id != homeState.activeTheme?.id) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -410,6 +413,8 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
             extra == ArcExtra.NewTheme -> editor = EditorRequest(themeId = null)
 
             extra == ArcExtra.Settings -> showSettings = true
+
+            extra == ArcExtra.Search -> viewModel.openDrawer(withKeyboard = true)
         }
     }
 
@@ -514,6 +519,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
         LocalWidgetHost provides widgetHost,
         LocalExternalDrag provides externalDrag,
         LocalCloseMenus provides viewModel.homePressed,
+        LocalArcExtras provides arcExtras,
     ) {
         Box(
             Modifier
