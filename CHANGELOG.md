@@ -4,6 +4,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-15
+
 ### Added
 - Make the app drawer your own in *Settings → App drawer*: show apps as a grid or a list, swipe sideways through pages of the grid instead of scrolling down, make the background solid, see-through or a blur of your wallpaper (Android 12+), tint it with the current phase's color, hide the suggested apps or the A–Z index, and move the search bar to the bottom, within reach of your thumb.
 
@@ -105,7 +107,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 - A drawer with search for apps, contacts and settings, plus a calculator and unit conversions. It also has work profile and Private Space tabs, hidden apps, icon packs and themed icons.
 - Suggestions learned on the phone: apps to add to a phase, schedules to set and phases to switch to.
 
-[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.7...HEAD
+[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.8...HEAD
+[0.3.8]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.7...v0.3.8
 [0.3.7]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.4...v0.3.5
