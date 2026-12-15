@@ -79,6 +79,21 @@ enum class DrawerSort(@StringRes override val labelRes: Int) : Labeled {
     Newest(R.string.recently_installed),
 }
 
+/** What shows behind the drawer's apps. */
+enum class DrawerBackground(@StringRes override val labelRes: Int) : Labeled {
+    Solid(R.string.drawer_background_solid),
+    SeeThrough(R.string.drawer_background_see_through),
+
+    /** The wallpaper, blurred (Android 12+ with blur on; otherwise drawn like [SeeThrough]). */
+    Blur(R.string.drawer_background_blur),
+}
+
+/** Apps as a grid of icons or a list of names. */
+enum class DrawerLayout(@StringRes override val labelRes: Int) : Labeled {
+    Grid(R.string.drawer_layout_grid),
+    List(R.string.drawer_layout_list),
+}
+
 /** What a home-screen gesture does. */
 enum class GestureKind(@StringRes override val labelRes: Int) : Labeled {
     None(R.string.do_nothing),
@@ -135,6 +150,18 @@ data class LauncherPrefs(
     val drawerSort: DrawerSort = DrawerSort.Name,
     /** Open the keyboard (search) whenever the drawer opens. */
     val drawerKeyboard: Boolean = false,
+    val drawerBackground: DrawerBackground = DrawerBackground.Solid,
+    /** Tint the drawer with the current phase's color. */
+    val drawerTint: Boolean = false,
+    val drawerLayout: DrawerLayout = DrawerLayout.Grid,
+    /** The A–Z index down the edge when sorted by name. */
+    val drawerAlphabet: Boolean = true,
+    /** The search bar sits at the bottom, within thumb reach, instead of the top. */
+    val drawerSearchAtBottom: Boolean = false,
+    /** In the grid layout, swipe sideways through pages of apps instead of scrolling down. */
+    val drawerSideways: Boolean = false,
+    /** A row of the apps you use most at the top of the drawer. */
+    val drawerSuggestions: Boolean = true,
     /** Show matching contacts in drawer search (needs the contacts permission). */
     val contactSearch: Boolean = true,
     /**
@@ -219,6 +246,13 @@ class SettingsRepository(context: Context) {
         swipeBetweenPhases = this[SWIPE_BETWEEN_PHASES] ?: false,
         drawerSort = DrawerSort.entries.firstOrNull { it.name == this[DRAWER_SORT] } ?: DrawerSort.Name,
         drawerKeyboard = this[DRAWER_KEYBOARD] ?: false,
+        drawerBackground = DrawerBackground.entries.firstOrNull { it.name == this[DRAWER_BACKGROUND] } ?: DrawerBackground.Solid,
+        drawerTint = this[DRAWER_TINT] ?: false,
+        drawerLayout = DrawerLayout.entries.firstOrNull { it.name == this[DRAWER_LAYOUT] } ?: DrawerLayout.Grid,
+        drawerAlphabet = this[DRAWER_ALPHABET] ?: true,
+        drawerSearchAtBottom = this[DRAWER_SEARCH_AT_BOTTOM] ?: false,
+        drawerSideways = this[DRAWER_SIDEWAYS] ?: false,
+        drawerSuggestions = this[DRAWER_SUGGESTIONS] ?: true,
         hiddenApps = this[HIDDEN_APPS].orEmpty(),
         iconPack = this[ICON_PACK]?.ifBlank { null },
         themedIcons = this[THEMED_ICONS] ?: false,
@@ -259,6 +293,13 @@ class SettingsRepository(context: Context) {
         this[SWIPE_BETWEEN_PHASES] = prefs.swipeBetweenPhases
         this[DRAWER_SORT] = prefs.drawerSort.name
         this[DRAWER_KEYBOARD] = prefs.drawerKeyboard
+        this[DRAWER_BACKGROUND] = prefs.drawerBackground.name
+        this[DRAWER_TINT] = prefs.drawerTint
+        this[DRAWER_LAYOUT] = prefs.drawerLayout.name
+        this[DRAWER_ALPHABET] = prefs.drawerAlphabet
+        this[DRAWER_SEARCH_AT_BOTTOM] = prefs.drawerSearchAtBottom
+        this[DRAWER_SIDEWAYS] = prefs.drawerSideways
+        this[DRAWER_SUGGESTIONS] = prefs.drawerSuggestions
         this[HIDDEN_APPS] = prefs.hiddenApps
         this[ICON_PACK] = prefs.iconPack.orEmpty()
         this[THEMED_ICONS] = prefs.themedIcons
@@ -360,6 +401,13 @@ class SettingsRepository(context: Context) {
         val SWIPE_BETWEEN_PHASES = booleanPreferencesKey("swipe_between_phases")
         val DRAWER_SORT = stringPreferencesKey("drawer_sort")
         val DRAWER_KEYBOARD = booleanPreferencesKey("drawer_keyboard")
+        val DRAWER_BACKGROUND = stringPreferencesKey("drawer_background")
+        val DRAWER_TINT = booleanPreferencesKey("drawer_tint")
+        val DRAWER_LAYOUT = stringPreferencesKey("drawer_layout")
+        val DRAWER_ALPHABET = booleanPreferencesKey("drawer_alphabet")
+        val DRAWER_SEARCH_AT_BOTTOM = booleanPreferencesKey("drawer_search_at_bottom")
+        val DRAWER_SIDEWAYS = booleanPreferencesKey("drawer_sideways")
+        val DRAWER_SUGGESTIONS = booleanPreferencesKey("drawer_suggestions")
         val HIDDEN_APPS = stringSetPreferencesKey("hidden_apps")
         val ICON_PACK = stringPreferencesKey("icon_pack")
         val THEMED_ICONS = booleanPreferencesKey("themed_icons")

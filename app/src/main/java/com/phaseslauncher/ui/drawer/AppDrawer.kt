@@ -1,10 +1,12 @@
 package com.phaseslauncher.ui.drawer
 
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.os.Build
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -17,7 +19,9 @@ import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +29,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
@@ -40,6 +45,9 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -71,7 +79,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -82,6 +92,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -93,6 +104,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -103,11 +115,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -115,6 +130,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.phaseslauncher.DrawerState
@@ -125,13 +141,20 @@ import com.phaseslauncher.data.apps.ProfileType
 import com.phaseslauncher.data.search.Calculation
 import com.phaseslauncher.data.search.ContactResult
 import com.phaseslauncher.data.search.SettingsResult
+import com.phaseslauncher.data.settings.DrawerBackground
+import com.phaseslauncher.data.settings.DrawerLayout
 import com.phaseslauncher.data.settings.DrawerSort
 import com.phaseslauncher.ui.components.AppAction
 import com.phaseslauncher.ui.components.AppTileWithMenu
 import com.phaseslauncher.ui.components.LocalExternalDrag
+import com.phaseslauncher.ui.components.TilePadding
 import com.phaseslauncher.ui.components.dragToHome
 import com.phaseslauncher.ui.components.drawerLabelStyle
 import com.phaseslauncher.ui.components.label
+import com.phaseslauncher.ui.components.rememberAppMenuState
+import com.phaseslauncher.ui.theme.LocalDarkTheme
+import java.util.function.Consumer
+import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -155,6 +178,7 @@ fun AppDrawer(
     openKeyboard: Boolean,
     onSortChange: (DrawerSort) -> Unit,
     modifier: Modifier = Modifier,
+    look: DrawerLook = DrawerLook(),
     /**
      * The drawer stays composed while closed, so the first pull doesn't stall on building it.
      * Closing resets it the way leaving the composition used to: back at the top, no keyboard.
@@ -164,12 +188,19 @@ fun AppDrawer(
     val keyboard = LocalSoftwareKeyboardController.current
     val focusRequester = remember { FocusRequester() }
     val gridState = rememberLazyGridState()
+    // Sideways pages: how many apps fit on one is known once the page is measured.
+    var appsPerPage by remember { mutableIntStateOf(1) }
+    val pagerState = rememberPagerState { (state.apps.size + appsPerPage - 1) / appsPerPage }
     val currentSwipe = rememberUpdatedState(swipe)
 
+    // One menu at a time across the drawer, closed with it (e.g. when an app is carried out to home).
+    val menuState = rememberAppMenuState()
     LaunchedEffect(isOpen) {
         if (isOpen) return@LaunchedEffect
+        menuState.close()
         keyboard?.hide()
         gridState.scrollToItem(0)
+        pagerState.scrollToPage(0)
     }
 
     LaunchedEffect(openKeyboard) {
@@ -218,6 +249,17 @@ fun AppDrawer(
     // The header (handle + search bar) can also be dragged down; the drawer follows it.
     val headerDragState = rememberDraggableState { delta -> currentSwipe.value.dragBy(delta) }
 
+    val blur = look.background == DrawerBackground.Blur && rememberWindowBlurAvailable()
+    if (blur) WallpaperBlur(swipe)
+    val base = MaterialTheme.colorScheme.surface
+    val tinted = look.tint?.let { lerp(base, it, if (LocalDarkTheme.current) 0.16f else 0.10f) } ?: base
+    // Opaque enough that labels keep at least 4.5:1 contrast over a plain white or black wallpaper.
+    val opacity = when {
+        look.background == DrawerBackground.Solid -> 0.97f
+        blur -> 0.72f
+        else -> 0.82f
+    }
+
     Surface(
         modifier = modifier
             .fillMaxSize()
@@ -226,28 +268,20 @@ fun AppDrawer(
             // search field, bringing the keyboard up over home.
             .focusProperties { if (!isOpen) onEnter = { cancelFocusChange() } }
             .focusGroup(),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f),
+        color = tinted.copy(alpha = opacity),
         // Set explicitly: the translucent color matches no scheme color, so it can't be derived.
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
-        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .draggable(
-                        state = headerDragState,
-                        orientation = Orientation.Vertical,
-                        onDragStopped = { velocity -> swipe.release(velocity) },
-                    ),
-            ) {
-                Box(
-                    Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 10.dp, bottom = 6.dp)
-                        .size(width = 36.dp, height = 4.dp)
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape),
-                )
+        val headerDrag = Modifier
+            .fillMaxWidth()
+            .draggable(
+                state = headerDragState,
+                orientation = Orientation.Vertical,
+                onDragStopped = { velocity -> swipe.release(velocity) },
+            )
+        val searchArea: @Composable (Modifier) -> Unit = { areaModifier ->
+            Column(headerDrag.then(areaModifier)) {
                 // Recreated on close: a focused field left behind would bring the keyboard back
                 // when the window regains focus after a Home press.
                 key(isOpen) {
@@ -276,12 +310,25 @@ fun AppDrawer(
                     ProfileTabs(state, onSelectProfile)
                 }
             }
+        }
+        Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
+            Box(headerDrag) {
+                Box(
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(top = 10.dp, bottom = 6.dp)
+                        .size(width = 36.dp, height = 4.dp)
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape),
+                )
+            }
+            if (!look.searchAtBottom) searchArea(Modifier)
 
             state.selectedProfileState?.takeIf { query.isBlank() && it.type != ProfileType.Personal }?.let { profile ->
                 ProfileBanner(profile, onSetProfileQuiet)
             }
 
-            Box(Modifier.fillMaxSize()) {
+            val bottomInsets = WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
+            Box(Modifier.fillMaxWidth().weight(1f)) {
                 when {
                     state.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
 
@@ -294,56 +341,93 @@ fun AppDrawer(
 
                     else -> {
                         // The A-Z rail: browsing by name with enough apps to need it.
-                        val showRail = query.isBlank() && state.sort == DrawerSort.Name && state.apps.size > RAIL_MIN_APPS
+                        val showRail = look.alphabet && query.isBlank() && state.sort == DrawerSort.Name && state.apps.size > RAIL_MIN_APPS
+                        val inRow = look.layout == DrawerLayout.List
                         val letters = remember(state.apps, showRail) { if (showRail) letterIndex(state.apps) else emptyList() }
                         val scope = rememberCoroutineScope()
-                        LazyVerticalGrid(
-                            columns = GridCells.Adaptive(minSize = 80.dp),
-                            state = gridState,
-                            contentPadding = WindowInsets.navigationBars.union(WindowInsets.ime)
-                                .only(WindowInsetsSides.Bottom).asPaddingValues(),
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(start = 8.dp, end = if (showRail) RailWidth else 8.dp)
-                                .nestedScroll(pullToClose)
-                                // Dim a paused work profile's apps, like the stock launcher.
-                                .alpha(if (query.isBlank() && state.selectedProfileState?.isQuiet == true) 0.45f else 1f),
-                        ) {
-                            state.calculation?.let { calculation ->
-                                item(key = "calculation", span = { GridItemSpan(maxLineSpan) }) { CalculationCard(calculation) }
-                            }
-                            if (state.suggestions.isNotEmpty()) {
-                                item(key = "suggestedHeader", span = { GridItemSpan(maxLineSpan) }) { SectionLabel(stringResource(R.string.suggested)) }
-                                items(state.suggestions, key = { "suggested-" + it.key }) { app ->
-                                    AppTileWithMenu(
-                                        app = app,
-                                        labelStyle = drawerLabelStyle(),
-                                        onClick = { bounds -> onLaunch(app, bounds) },
-                                        actions = { appActions(app) },
-                                        modifier = Modifier.animateItem().dragToHome(app, LocalExternalDrag.current),
-                                    )
-                                }
-                                item(key = "allHeader", span = { GridItemSpan(maxLineSpan) }) {
-                                    SectionLabel(if (state.sort == DrawerSort.Name) stringResource(R.string.all_apps) else stringResource(R.string.all_apps_2, state.sort.label.lowercase()))
-                                }
-                            }
-                            if (query.isNotBlank() && state.apps.isEmpty() && state.calculation == null) {
-                                item(key = "noApps", span = { GridItemSpan(maxLineSpan) }) { SectionLabel(stringResource(R.string.no_apps_match, query)) }
-                            }
-                            items(state.apps, key = { it.key }) { app ->
+                        // Search results always scroll down: they mix apps with contacts and settings.
+                        val paged = look.sideways && look.layout == DrawerLayout.Grid && query.isBlank()
+                        val dimmed = query.isBlank() && state.selectedProfileState?.isQuiet == true
+                        if (paged) {
+                            PagedGrid(
+                                apps = state.apps,
+                                suggestions = state.suggestions,
+                                allAppsLabel = if (state.sort == DrawerSort.Name) stringResource(R.string.all_apps) else stringResource(R.string.all_apps_2, state.sort.label.lowercase()),
+                                pagerState = pagerState,
+                                onAppsPerPage = { appsPerPage = it },
+                                swipe = swipe,
+                                bottomPadding = if (look.searchAtBottom) 0.dp else bottomInsets.asPaddingValues().calculateBottomPadding(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(start = 8.dp, end = if (showRail) RailWidth else 8.dp)
+                                    .alpha(if (dimmed) 0.45f else 1f),
+                            ) { app ->
                                 AppTileWithMenu(
                                     app = app,
                                     labelStyle = drawerLabelStyle(),
                                     onClick = { bounds -> onLaunch(app, bounds) },
+                                    menuState = menuState,
                                     actions = {
                                         keyboard?.hide()
                                         appActions(app)
                                     },
-                                    modifier = Modifier.animateItem().dragToHome(app, LocalExternalDrag.current),
+                                    modifier = Modifier.fillMaxWidth().dragToHome(app, LocalExternalDrag.current),
                                 )
                             }
-                            if (query.isNotBlank()) {
-                                searchExtras(state, query, searchActions)
+                        } else {
+                            LazyVerticalGrid(
+                                columns = if (inRow) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 80.dp),
+                                state = gridState,
+                                contentPadding = if (look.searchAtBottom) PaddingValues(bottom = 8.dp) else bottomInsets.asPaddingValues(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(start = 8.dp, end = if (showRail) RailWidth else 8.dp)
+                                    .nestedScroll(pullToClose)
+                                    // Dim a paused work profile's apps, like the stock launcher.
+                                    .alpha(if (dimmed) 0.45f else 1f),
+                            ) {
+                                state.calculation?.let { calculation ->
+                                    item(key = "calculation", span = { GridItemSpan(maxLineSpan) }) { CalculationCard(calculation) }
+                                }
+                                if (state.suggestions.isNotEmpty()) {
+                                    item(key = "suggestedHeader", span = { GridItemSpan(maxLineSpan) }) { SectionLabel(stringResource(R.string.suggested)) }
+                                    items(state.suggestions, key = { "suggested-" + it.key }) { app ->
+                                        AppTileWithMenu(
+                                            app = app,
+                                            labelStyle = if (inRow) listLabelStyle() else drawerLabelStyle(),
+                                            iconSize = if (inRow) ListIconSize else 56.dp,
+                                            inRow = inRow,
+                                            onClick = { bounds -> onLaunch(app, bounds) },
+                                            menuState = menuState,
+                                            actions = { appActions(app) },
+                                            modifier = Modifier.animateItem().dragToHome(app, LocalExternalDrag.current),
+                                        )
+                                    }
+                                    item(key = "allHeader", span = { GridItemSpan(maxLineSpan) }) {
+                                        SectionLabel(if (state.sort == DrawerSort.Name) stringResource(R.string.all_apps) else stringResource(R.string.all_apps_2, state.sort.label.lowercase()))
+                                    }
+                                }
+                                if (query.isNotBlank() && state.apps.isEmpty() && state.calculation == null) {
+                                    item(key = "noApps", span = { GridItemSpan(maxLineSpan) }) { SectionLabel(stringResource(R.string.no_apps_match, query)) }
+                                }
+                                items(state.apps, key = { it.key }) { app ->
+                                    AppTileWithMenu(
+                                        app = app,
+                                        labelStyle = if (inRow) listLabelStyle() else drawerLabelStyle(),
+                                        iconSize = if (inRow) ListIconSize else 56.dp,
+                                        inRow = inRow,
+                                        onClick = { bounds -> onLaunch(app, bounds) },
+                                        menuState = menuState,
+                                        actions = {
+                                            keyboard?.hide()
+                                            appActions(app)
+                                        },
+                                        modifier = Modifier.animateItem().dragToHome(app, LocalExternalDrag.current),
+                                    )
+                                }
+                                if (query.isNotBlank()) {
+                                    searchExtras(state, query, searchActions)
+                                }
                             }
                         }
                         if (showRail) {
@@ -353,19 +437,176 @@ fun AppDrawer(
                                 letters = letters.map { it.first },
                                 onLetter = { letter ->
                                     val index = letters.firstOrNull { it.first == letter }?.second ?: return@AlphabetRail
-                                    scope.launch { gridState.scrollToItem(appsStart + index) }
+                                    scope.launch {
+                                        if (paged) pagerState.scrollToPage(index / appsPerPage) else gridState.scrollToItem(appsStart + index)
+                                    }
                                 },
                                 modifier = Modifier
                                     .align(Alignment.CenterEnd)
-                                    .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                                    .padding(bottom = if (look.searchAtBottom) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
                             )
                         }
                     }
                 }
             }
+            if (look.searchAtBottom) searchArea(Modifier.windowInsetsPadding(bottomInsets))
         }
     }
 }
+
+/** How the drawer looks, from *Settings → App drawer*. */
+data class DrawerLook(
+    val background: DrawerBackground = DrawerBackground.Solid,
+    /** The current phase's color to tint the drawer with, or null for none. */
+    val tint: Color? = null,
+    val layout: DrawerLayout = DrawerLayout.Grid,
+    val alphabet: Boolean = true,
+    val searchAtBottom: Boolean = false,
+    /** In the grid layout, pages of apps side by side instead of one long list. */
+    val sideways: Boolean = false,
+)
+
+/**
+ * The grid as full pages swiped sideways, with dots for the pages below. Suggestions stay in a row
+ * above. Pulling down anywhere on it pulls the drawer down, as the top of the list does.
+ */
+@Composable
+private fun PagedGrid(
+    apps: List<AppInfo>,
+    suggestions: List<AppInfo>,
+    allAppsLabel: String,
+    pagerState: PagerState,
+    onAppsPerPage: (Int) -> Unit,
+    swipe: DrawerSwipeState,
+    bottomPadding: Dp,
+    modifier: Modifier = Modifier,
+    tile: @Composable (AppInfo) -> Unit,
+) {
+    val labelLine = with(LocalDensity.current) { drawerLabelStyle().lineHeight.toDp() }
+    val tileHeight = 56.dp + TilePadding.vertical * 2 + TilePadding.labelGap + labelLine
+    val currentSwipe = rememberUpdatedState(swipe)
+    val pullState = rememberDraggableState { delta -> currentSwipe.value.dragBy(delta) }
+    BoxWithConstraints(
+        modifier.draggable(
+            state = pullState,
+            orientation = Orientation.Vertical,
+            onDragStopped = { velocity -> currentSwipe.value.release(velocity) },
+        ),
+    ) {
+        val columns = max(1, (maxWidth / 80.dp).toInt())
+        Column(Modifier.fillMaxSize().padding(bottom = bottomPadding)) {
+            if (suggestions.isNotEmpty()) {
+                SectionLabel(stringResource(R.string.suggested))
+                AppRow(suggestions.take(columns), columns, Modifier.height(tileHeight), tile)
+                SectionLabel(allAppsLabel)
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val rows = max(1, ((maxHeight - PageDotsHeight) / tileHeight).toInt())
+                val perPage = rows * columns
+                SideEffect { onAppsPerPage(perPage) }
+                Column(Modifier.fillMaxSize()) {
+                    HorizontalPager(state = pagerState, modifier = Modifier.fillMaxWidth().weight(1f)) { page ->
+                        val pageApps = apps.drop(page * perPage).take(perPage).chunked(columns)
+                        // Every row keeps its slot, so a part-filled last page lines up with the others.
+                        Column(Modifier.fillMaxSize()) {
+                            repeat(rows) { row ->
+                                AppRow(pageApps.getOrNull(row).orEmpty(), columns, Modifier.weight(1f), tile)
+                            }
+                        }
+                    }
+                    PageDots(pagerState, Modifier.fillMaxWidth().height(PageDotsHeight))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppRow(apps: List<AppInfo>, columns: Int, modifier: Modifier, tile: @Composable (AppInfo) -> Unit) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        apps.forEach { app -> Box(Modifier.weight(1f)) { tile(app) } }
+        repeat(columns - apps.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** A dot per page, the current one larger and in the accent color. */
+@Composable
+private fun PageDots(pagerState: PagerState, modifier: Modifier = Modifier) {
+    val res = LocalResources.current
+    val count = pagerState.pageCount
+    Row(
+        modifier.semantics {
+            if (count > 1) contentDescription = res.getString(R.string.page_of, pagerState.currentPage + 1, count)
+        },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (count <= 1) return@Row
+        repeat(count) { page ->
+            val current = page == pagerState.currentPage
+            Box(
+                Modifier
+                    .padding(horizontal = 4.dp)
+                    .size(if (current) 8.dp else 6.dp)
+                    .background(
+                        if (current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                        CircleShape,
+                    ),
+            )
+        }
+    }
+}
+
+private val PageDotsHeight = 28.dp
+
+private val ListIconSize = 40.dp
+
+@Composable
+private fun listLabelStyle() = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
+
+/** Whether this phone can blur what's behind a window right now (Android 12+, and off in battery saver on some phones). */
+@Composable
+private fun rememberWindowBlurAvailable(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    val context = LocalContext.current
+    val windowManager = remember(context) { context.getSystemService(WindowManager::class.java) }
+    var enabled by remember { mutableStateOf(windowManager?.isCrossWindowBlurEnabled == true) }
+    DisposableEffect(windowManager) {
+        val listener = Consumer<Boolean> { enabled = it }
+        windowManager?.addCrossWindowBlurEnabledListener(context.mainExecutor, listener)
+        onDispose { windowManager?.removeCrossWindowBlurEnabledListener(listener) }
+    }
+    return enabled
+}
+
+/**
+ * Blurs the wallpaper behind the launcher's window as the drawer comes up; home's own items fade
+ * out meanwhile, so only the wallpaper is behind the drawer. Uses blur-behind: background blur
+ * only works on translucent windows, which a launcher's isn't. Each change is a window update,
+ * so the radius moves in a few steps rather than every frame.
+ */
+@Composable
+private fun WallpaperBlur(swipe: DrawerSwipeState) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    val window = (LocalView.current.context as? Activity)?.window ?: return
+    val maxRadius = with(LocalDensity.current) { MaxBlur.roundToPx() }
+    fun setRadius(radius: Int) {
+        if (radius > 0) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        }
+        window.attributes = window.attributes.apply { blurBehindRadius = radius }
+    }
+    LaunchedEffect(window, swipe) {
+        snapshotFlow { (swipe.progress.coerceIn(0f, 1f) * BLUR_STEPS).roundToInt() }
+            .collect { step -> setRadius(maxRadius * step / BLUR_STEPS) }
+    }
+    DisposableEffect(window) { onDispose { setRadius(0) } }
+}
+
+private const val BLUR_STEPS = 8
+private val MaxBlur = 40.dp
 
 @Composable
 private fun SearchField(

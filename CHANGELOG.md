@@ -4,6 +4,12 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+- Make the app drawer your own in *Settings → App drawer*: show apps as a grid or a list, swipe sideways through pages of the grid instead of scrolling down, make the background solid, see-through or a blur of your wallpaper (Android 12+), tint it with the current phase's color, hide the suggested apps or the A–Z index, and move the search bar to the bottom, within reach of your thumb.
+
+### Fixed
+- An app's menu no longer stays open on the home screen after you carry the app out of the drawer.
+
 ## [0.3.7] - 2026-12-15
 
 ### Changed

@@ -8,12 +8,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
@@ -92,9 +94,11 @@ fun AppTile(
     iconSize: Dp = 56.dp,
     showLabel: Boolean = true,
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
+    inRow: Boolean = false,
 ) {
     LauncherTile(
         label = app.label,
+        inRow = inRow,
         accessibilityActions = accessibilityActions,
         labelStyle = labelStyle,
         onClick = onClick,
@@ -122,41 +126,40 @@ fun LauncherTile(
     description: String? = null,
     /** Screen-reader alternatives to dragging, e.g. "Move earlier". */
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
+    /** The label beside the icon, as in the drawer's list layout, instead of under it. */
+    inRow: Boolean = false,
     icon: @Composable () -> Unit,
 ) {
     val res = LocalResources.current
     val bounds = remember { Rect() }
     val view = LocalView.current
     val origin = remember { IntArray(2) }
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .onGloballyPositioned { coords ->
-                // Screen coordinates, so tiles in a dialog (folders) work like those on home.
-                view.getLocationOnScreen(origin)
-                val b = coords.boundsInRoot()
-                bounds.set(
-                    origin[0] + b.left.toInt(),
-                    origin[1] + b.top.toInt(),
-                    origin[0] + b.right.toInt(),
-                    origin[1] + b.bottom.toInt(),
-                )
-            }
-            .combinedClickable(
-                onClick = { onClick(Rect(bounds)) },
-                onLongClick = onLongClick?.let { { it(Rect(bounds)) } },
-                onLongClickLabel = onLongClick?.let { stringResource(R.string.options) },
+    val tileModifier = modifier
+        .clip(RoundedCornerShape(16.dp))
+        .onGloballyPositioned { coords ->
+            // Screen coordinates, so tiles in a dialog (folders) work like those on home.
+            view.getLocationOnScreen(origin)
+            val b = coords.boundsInRoot()
+            bounds.set(
+                origin[0] + b.left.toInt(),
+                origin[1] + b.top.toInt(),
+                origin[0] + b.right.toInt(),
+                origin[1] + b.bottom.toInt(),
             )
-            .semantics(mergeDescendants = true) {
-                when {
-                    description != null -> contentDescription = description
-                    !showLabel -> contentDescription = label
-                }
-                if (accessibilityActions.isNotEmpty()) customActions = accessibilityActions
+        }
+        .combinedClickable(
+            onClick = { onClick(Rect(bounds)) },
+            onLongClick = onLongClick?.let { { it(Rect(bounds)) } },
+            onLongClickLabel = onLongClick?.let { stringResource(R.string.options) },
+        )
+        .semantics(mergeDescendants = true) {
+            when {
+                description != null -> contentDescription = description
+                !showLabel -> contentDescription = label
             }
-            .padding(vertical = TilePadding.vertical, horizontal = TilePadding.horizontal),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+            if (accessibilityActions.isNotEmpty()) customActions = accessibilityActions
+        }
+    val iconWithDot: @Composable () -> Unit = {
         Box {
             icon()
             if (hasDot) {
@@ -171,6 +174,29 @@ fun LauncherTile(
                 )
             }
         }
+    }
+    if (inRow) {
+        Row(
+            tileModifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            iconWithDot()
+            Spacer(Modifier.width(16.dp))
+            Text(
+                text = label,
+                style = labelStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        return
+    }
+    Column(
+        tileModifier.padding(vertical = TilePadding.vertical, horizontal = TilePadding.horizontal),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        iconWithDot()
         if (showLabel) {
             Spacer(Modifier.height(TilePadding.labelGap))
             Text(
@@ -206,6 +232,7 @@ fun AppTileWithMenu(
     showLabel: Boolean = true,
     menuState: AppMenuState = rememberAppMenuState(),
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
+    inRow: Boolean = false,
 ) {
     val expanded = menuState.openKey == app.key
     val shortcutHost = LocalShortcutHost.current
@@ -230,6 +257,7 @@ fun AppTileWithMenu(
             iconSize = iconSize,
             showLabel = showLabel,
             accessibilityActions = accessibilityActions,
+            inRow = inRow,
         )
     }
 }

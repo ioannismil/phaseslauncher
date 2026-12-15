@@ -129,7 +129,8 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
         combine(prefs.map { it.drawerSort }.distinctUntilChanged(), usage) { sort, rows -> sort to rows.associate { it.appKey to it.launchCount } }
 
     private val suggestions: Flow<List<String>> =
-        usage.map { usage ->
+        combine(usage, prefs.map { it.drawerSuggestions }.distinctUntilChanged()) { usage, show ->
+            if (!show) return@combine emptyList()
             val now = System.currentTimeMillis()
             // Frequency, weighted toward recent use (half-life of about a week).
             usage.sortedByDescending { it.launchCount * exp(-(now - it.lastLaunched) / WEEK_MS) }
