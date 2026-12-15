@@ -777,4 +777,22 @@
     <string name="drawer_suggestions_description">The apps you use most, in a row at the top</string>
     <string name="switcher_search">Search in the switcher</string>
     <string name="switcher_search_on">Pick the magnifying glass, above New phase, to search apps, contacts and settings</string>
+    <string name="settings_search">Search settings</string>
+    <string name="settings_no_results">No settings match “%1$s”</string>
+    <string name="settings_active_phase">Active phase</string>
+    <string name="settings_manage">Manage</string>
+    <string name="settings_icons">Icons</string>
+    <string name="settings_icons_default">Original app icons</string>
+    <string name="settings_backup_restore">Backup &amp; restore</string>
+    <string name="settings_backup_summary">Phases, dock and settings in one file</string>
+    <string name="settings_two_values">%1$s · %2$s</string>
+    <string name="settings_gestures_summary">Swipe up: %1$s</string>
+    <string name="settings_icons_summary_themed">%1$s · themed</string>
+    <string name="settings_phases_summary">%1$s · %2$s is on</string>
+    <string name="settings_default_home_prompt">Phases isn’t your home app yet</string>
+    <string name="settings_suggestions_summary_on">Learns from the apps you open</string>
+    <plurals name="settings_columns">
+        <item quantity="one">%d column</item>
+        <item quantity="other">%d columns</item>
+    </plurals>
 </resources>

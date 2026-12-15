@@ -4,6 +4,9 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+- Settings is redesigned. It opens on a short list of areas, each showing what it's set to (for example *App drawer: Grid · See-through*), with your active phase at the top. Each area opens its own page of grouped cards. Search at the top finds any setting by name, or by a choice such as *Blurred* or *Dark*. Icon pack, themed icons and notification dots now have their own *Icons* page, and hidden apps and contact search are under *App drawer*.
+
 ## [0.3.9] - 2026-12-15
 
 ### Added
