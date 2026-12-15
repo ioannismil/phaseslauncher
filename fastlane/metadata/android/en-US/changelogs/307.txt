@@ -1,0 +1,5 @@
+• Backups now include the custom names and icons you gave apps.
+• Letting go back at the screen edge cancels the switch in every phase switcher style, as it already did for the arc. Magnifier, whose icons sit on the edge, cancels where the swipe began.
+
+• Widgets with a setup screen, like the clock, were removed straight after you picked them on Android 14 and newer. Their setup screen now opens.
+…

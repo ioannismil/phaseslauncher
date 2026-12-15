@@ -4,6 +4,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-15
+
 ### Changed
 - Backups now include the custom names and icons you gave apps.
 - Letting go back at the screen edge cancels the switch in every phase switcher style, as it already did for the arc. *Magnifier*, whose icons sit on the edge, cancels where the swipe began.
@@ -97,7 +99,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 - A drawer with search for apps, contacts and settings, plus a calculator and unit conversions. It also has work profile and Private Space tabs, hidden apps, icon packs and themed icons.
 - Suggestions learned on the phone: apps to add to a phase, schedules to set and phases to switch to.
 
-[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.6...HEAD
+[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.7...HEAD
+[0.3.7]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.3...v0.3.4
