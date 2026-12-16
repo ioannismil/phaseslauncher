@@ -4,6 +4,15 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- A color picker for a phase's accent color: the swatch after the presets lets you choose any color by hue, saturation and brightness, or type its hex code.
+- Settings → Appearance → Text color sets the color of the clock, date, app labels and phase name on the wallpaper: automatic (as before), white, black, or any color from the picker. It's included in backups.
+
+### Fixed
+
+- In the Edge rail switcher, the highlighted Search, New phase and Settings rows had black text on a dark background. They now use a solid fill with white text.
+
 ## [0.3.11] - 2026-12-16
 
 ### Changed

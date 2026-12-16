@@ -134,7 +134,7 @@ internal fun RailSwitcher(
         val isHighlighted = highlighted == index
         val pop by animateDpAsState(if (isHighlighted) 40.dp else 0.dp, label = "railPop")
         val popPx = with(density) { pop.toPx() }
-        val accent = entry.accent
+        val accent = entry.solid
         val textColor = if (isHighlighted) contentColorOn(accent) else Color.White
         EntryBox(
             entry = entry,

@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FormatColorText
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.InstallMobile
@@ -115,6 +117,7 @@ import com.phaseslauncher.data.settings.SwitcherStyle
 import com.phaseslauncher.data.system.LockScreenService
 import com.phaseslauncher.data.themes.Theme
 import com.phaseslauncher.ui.components.label
+import com.phaseslauncher.ui.editor.ColorPickerDialog
 import com.phaseslauncher.ui.home.formatDate
 import com.phaseslauncher.ui.onboarding.rememberDefaultHomeState
 import java.time.LocalDate
@@ -163,6 +166,8 @@ fun SettingsScreen(
     var showDateFormats by remember { mutableStateOf(false) }
     var showArrangements by remember { mutableStateOf(false) }
     var showSwitcherStyles by remember { mutableStateOf(false) }
+    var showTextColors by remember { mutableStateOf(false) }
+    var pickingTextColor by remember { mutableStateOf(false) }
     val iconPacks by produceState(emptyList<IconPackInfo>()) { value = loadIconPacks() }
     val appsByKey = remember(allApps) { allApps.associateBy { it.key } }
     var lockServiceOn by remember { mutableStateOf(LockScreenService.isEnabled(context)) }
@@ -664,6 +669,16 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                        item { GroupHeader(stringResource(R.string.on_the_wallpaper)) }
+                        item {
+                            SettingsGroup {
+                                ChoiceOption(
+                                    Icons.Outlined.FormatColorText,
+                                    stringResource(R.string.text_color),
+                                    textColorLabel(prefs.homeTextColor),
+                                ) { showTextColors = true }
+                            }
+                        }
                     }
 
                     SettingsPage.Backup -> {
@@ -718,6 +733,33 @@ fun SettingsScreen(
             onSelect = { option -> onUpdatePrefs { it.copy(dateFormat = option) } },
             onDismiss = { showDateFormats = false },
         ) { Text(formatDate(it)) }
+    }
+
+    if (showTextColors) {
+        ChoiceDialog(
+            title = stringResource(R.string.text_color),
+            options = TextColorChoice.entries,
+            selected = TextColorChoice.of(prefs.homeTextColor),
+            onSelect = { choice ->
+                if (choice == TextColorChoice.Custom) {
+                    pickingTextColor = true
+                } else {
+                    onUpdatePrefs { it.copy(homeTextColor = choice.argb) }
+                }
+            },
+            onDismiss = { showTextColors = false },
+        ) { Text(stringResource(it.labelRes)) }
+    }
+
+    if (pickingTextColor) {
+        ColorPickerDialog(
+            initial = prefs.homeTextColor ?: TextColorChoice.White.argb!!,
+            onPick = { argb ->
+                pickingTextColor = false
+                onUpdatePrefs { it.copy(homeTextColor = argb) }
+            },
+            onDismiss = { pickingTextColor = false },
+        )
     }
 
     if (showSwitcherStyles) {
@@ -828,3 +870,27 @@ private val DrawerSort.shortLabel: String
         DrawerSort.MostUsed -> stringResource(R.string.most_used)
         DrawerSort.Newest -> stringResource(R.string.newest)
     }
+
+/** The choices for the color of text on the wallpaper; [argb] is null for Automatic and Custom. */
+internal enum class TextColorChoice(@StringRes val labelRes: Int, val argb: Int?) {
+    Automatic(R.string.text_color_automatic, null),
+    White(R.string.white, 0xFFFFFFFF.toInt()),
+    Black(R.string.black, 0xFF000000.toInt()),
+    Custom(R.string.custom_color, null),
+    ;
+
+    companion object {
+        fun of(argb: Int?): TextColorChoice = when (argb) {
+            null -> Automatic
+            White.argb -> White
+            Black.argb -> Black
+            else -> Custom
+        }
+    }
+}
+
+@Composable
+private fun textColorLabel(argb: Int?): String = when (val choice = TextColorChoice.of(argb)) {
+    TextColorChoice.Custom -> stringResource(R.string.custom_color_hex, "%06X".format(argb!! and 0xFFFFFF))
+    else -> stringResource(choice.labelRes)
+}

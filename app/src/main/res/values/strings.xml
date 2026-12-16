@@ -796,4 +796,15 @@
     <string name="phase_tab_behavior">Behavior</string>
     <string name="phase_apps_in_phase">In this phase</string>
     <string name="phase_apps_other">Other apps</string>
+    <string name="custom_color">Custom color</string>
+    <string name="hex_code">Hex code</string>
+    <string name="hue">Hue</string>
+    <string name="saturation">Saturation</string>
+    <string name="brightness">Brightness</string>
+    <string name="on_the_wallpaper">On the wallpaper</string>
+    <string name="text_color">Text color</string>
+    <string name="text_color_automatic">Automatic, to suit the wallpaper</string>
+    <string name="white">White</string>
+    <string name="black">Black</string>
+    <string name="custom_color_hex">Custom, #%1$s</string>
 </resources>

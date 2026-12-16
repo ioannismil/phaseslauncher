@@ -305,7 +305,7 @@ internal fun settingsSearchIndex(): List<SettingsSearchEntry> {
         ),
         SettingsPage.Gestures to listOf(R.string.swipe_up, R.string.swipe_down, R.string.double_tap, R.string.swipe_between_phases),
         SettingsPage.AppIcons to listOf(R.string.icon_pack, R.string.themed_icons, R.string.notification_dots),
-        SettingsPage.Appearance to emptyList(),
+        SettingsPage.Appearance to listOf(R.string.text_color),
         SettingsPage.Backup to listOf(R.string.back_up_themes, R.string.restore_from_backup, R.string.run_setup_again),
         SettingsPage.About to listOf(R.string.set_as_default_home_app),
     )
