@@ -4,6 +4,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-16
+
 ### Changed
 
 - The phase editor is split into Details, Apps and Behavior tabs, with its options on cards like Settings. A badge at the top shows the phase's icon and color as you change them.
@@ -127,7 +129,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 - A drawer with search for apps, contacts and settings, plus a calculator and unit conversions. It also has work profile and Private Space tabs, hidden apps, icon packs and themed icons.
 - Suggestions learned on the phone: apps to add to a phase, schedules to set and phases to switch to.
 
-[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.10...HEAD
+[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.11...HEAD
+[0.3.11]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.10...v0.3.11
 [0.3.10]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.9...v0.3.10
 [0.3.9]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.8...v0.3.9
 [0.3.8]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.7...v0.3.8
