@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -22,7 +24,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -34,6 +40,7 @@ import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.phaseslauncher.HomeBanner
@@ -47,6 +54,7 @@ import com.phaseslauncher.data.themes.Theme
 import com.phaseslauncher.ui.components.AppAction
 import com.phaseslauncher.ui.components.LocalExternalDrag
 import com.phaseslauncher.ui.drawer.DrawerSwipeState
+import com.phaseslauncher.ui.theme.LocalWallpaperContent
 
 /**
  * Clock and active theme, the theme's grid, and the favorites dock, with the theme switcher
@@ -93,7 +101,21 @@ fun HomeScreen(
     val currentOnStepPhase = rememberUpdatedState(onStepPhase)
     val canSwipePhases = onStepPhase != null && state.themes.size > 1
 
-    Box(modifier.fillMaxSize()) {
+    val layout = LocalHomeLayout.current
+    Box(
+        modifier
+            .fillMaxSize()
+            .wallpaperShade(
+                color = LocalWallpaperContent.current.shade,
+                top = when {
+                    layout.showTime -> 210.dp
+                    layout.showHeader -> 120.dp
+                    layout.showThemeLabel -> 88.dp
+                    else -> 0.dp
+                },
+                bottom = if (layout.showDock) 150.dp else 0.dp,
+            ),
+    ) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -122,7 +144,6 @@ fun HomeScreen(
                     },
                 ),
         ) {
-            val layout = LocalHomeLayout.current
             // The clock block and the theme label under it share the chosen position.
             val headerAlignment = when (layout.clockPosition) {
                 ClockPosition.Left -> Alignment.Start
@@ -301,6 +322,40 @@ private fun rememberVerticalSwipeConnection(
                 }
                 return Velocity.Zero
             }
+        }
+    }
+}
+
+/**
+ * Soft gradients behind the clock (from the top, including the status bar) and the dock (from the
+ * bottom), so text stays readable on busy wallpapers. Draws nothing when [color] is transparent.
+ */
+private fun Modifier.wallpaperShade(color: Color, top: Dp, bottom: Dp): Modifier = composed {
+    if (color.alpha == 0f) return@composed this
+    val density = LocalDensity.current
+    val topInset = WindowInsets.statusBars.getTop(density)
+    val bottomInset = WindowInsets.navigationBars.getBottom(density)
+    drawBehind {
+        if (top > 0.dp) {
+            val height = topInset + top.toPx()
+            drawRect(
+                Brush.verticalGradient(0f to color, 0.55f to color.copy(alpha = color.alpha * 0.45f), 1f to Color.Transparent, endY = height),
+                size = Size(size.width, height),
+            )
+        }
+        if (bottom > 0.dp) {
+            val height = bottomInset + bottom.toPx()
+            drawRect(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.45f to color.copy(alpha = color.alpha * 0.45f),
+                    1f to color,
+                    startY = size.height - height,
+                    endY = size.height,
+                ),
+                topLeft = Offset(0f, size.height - height),
+                size = Size(size.width, height),
+            )
         }
     }
 }

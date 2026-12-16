@@ -4,6 +4,18 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Appearance → Shade behind text: a soft gradient behind the clock and dock keeps them readable on busy wallpapers. On by default.
+
+### Changed
+
+- Text on the wallpaper (clock, date, labels) has a stronger, tighter shadow.
+
+### Fixed
+
+- A light custom text color, such as yellow, got a white shadow and dark status bar icons, which made it hard to read. It now gets a dark shadow, like white text.
+
 ## [0.3.12] - 2026-12-16
 
 ### Added

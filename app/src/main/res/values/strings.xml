@@ -802,6 +802,8 @@
     <string name="saturation">Saturation</string>
     <string name="brightness">Brightness</string>
     <string name="on_the_wallpaper">On the wallpaper</string>
+    <string name="shade_behind_text">Shade behind text</string>
+    <string name="shade_behind_text_summary">Softens the wallpaper behind the clock and dock so they stay readable</string>
     <string name="text_color">Text color</string>
     <string name="text_color_automatic">Automatic, to suit the wallpaper</string>
     <string name="white">White</string>

@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.luminance
@@ -27,16 +28,21 @@ data class WallpaperContentColors(
     /** Translucent fill for chips and the dock so they stand out from the wallpaper. */
     val scrim: Color,
     val isDark: Boolean,
+    /** Soft gradient behind the clock and dock on busy wallpapers; transparent when turned off. */
+    val shade: Color = if (isDark) Color.White.copy(alpha = 0.45f) else Color.Black.copy(alpha = 0.4f),
 ) {
     companion object {
         /** Light content: the safe default on most wallpapers. */
-        val Light = WallpaperContentColors(Color.White, Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.22f), isDark = false)
-        val Dark = WallpaperContentColors(Color.Black.copy(alpha = 0.87f), Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.35f), isDark = true)
+        val Light = WallpaperContentColors(Color.White, Color.Black.copy(alpha = 0.85f), Color.Black.copy(alpha = 0.22f), isDark = false)
+        val Dark = WallpaperContentColors(Color.Black.copy(alpha = 0.87f), Color.White.copy(alpha = 0.9f), Color.White.copy(alpha = 0.35f), isDark = true)
 
-        /** A color the user picked: shadow and scrim come from whichever of [Light] or [Dark] it is closer to. */
+        /**
+         * A color the user picked: shadow, shade and scrim come from whichever of [Light] (light text,
+         * dark shadow) or [Dark] (dark text, light shadow) it is closer to.
+         */
         fun custom(argb: Int): WallpaperContentColors {
             val color = Color(argb)
-            val base = if (color.luminance() > 0.5f) Dark else Light
+            val base = if (color.luminance() > 0.5f) Light else Dark
             return base.copy(content = color)
         }
     }
@@ -79,7 +85,8 @@ private fun WallpaperColors?.toContentColors(): WallpaperContentColors {
     return if (darkText) WallpaperContentColors.Dark else WallpaperContentColors.Light
 }
 
+/** A tight, slightly offset shadow: it outlines the letters on busy wallpapers without looking blurry. */
 fun TextStyle.onWallpaper(colors: WallpaperContentColors): TextStyle = copy(
     color = colors.content,
-    shadow = Shadow(color = colors.shadow, blurRadius = 6f),
+    shadow = Shadow(color = colors.shadow, offset = Offset(0f, 1f), blurRadius = 5f),
 )
