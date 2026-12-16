@@ -184,6 +184,8 @@ data class LauncherPrefs(
     val appearance: AppearanceMode = AppearanceMode.System,
     /** The color of the clock, date, labels and phase pill on the wallpaper; null follows the wallpaper. */
     val homeTextColor: Int? = null,
+    /** A soft shade behind the clock and dock so they stay readable on busy wallpapers. */
+    val homeTextShade: Boolean = true,
     /** Suggest adding apps you keep opening on a theme to that theme. */
     val suggestApps: Boolean = true,
     /** Suggest a schedule for a theme you keep switching to around the same time. */
@@ -274,6 +276,7 @@ class SettingsRepository(context: Context) {
         showDock = this[SHOW_DOCK] ?: true,
         appearance = AppearanceMode.entries.firstOrNull { it.name == this[APPEARANCE] } ?: AppearanceMode.System,
         homeTextColor = this[HOME_TEXT_COLOR],
+        homeTextShade = this[HOME_TEXT_SHADE] ?: true,
         suggestApps = this[SUGGEST_APPS] ?: true,
         suggestSchedules = this[SUGGEST_SCHEDULES] ?: true,
         suggestSwitching = this[SUGGEST_SWITCHING] ?: true,
@@ -323,6 +326,7 @@ class SettingsRepository(context: Context) {
         this[SHOW_DOCK] = prefs.showDock
         this[APPEARANCE] = prefs.appearance.name
         prefs.homeTextColor?.let { this[HOME_TEXT_COLOR] = it } ?: remove(HOME_TEXT_COLOR)
+        this[HOME_TEXT_SHADE] = prefs.homeTextShade
         this[SUGGEST_APPS] = prefs.suggestApps
         this[SUGGEST_SCHEDULES] = prefs.suggestSchedules
         this[SUGGEST_SWITCHING] = prefs.suggestSwitching
@@ -434,6 +438,7 @@ class SettingsRepository(context: Context) {
         val SHOW_DOCK = booleanPreferencesKey("show_dock")
         val APPEARANCE = stringPreferencesKey("appearance")
         val HOME_TEXT_COLOR = intPreferencesKey("home_text_color")
+        val HOME_TEXT_SHADE = booleanPreferencesKey("home_text_shade")
         val SUGGEST_APPS = booleanPreferencesKey("suggest_apps")
         val SUGGEST_SCHEDULES = booleanPreferencesKey("suggest_schedules")
         val SUGGEST_SWITCHING = booleanPreferencesKey("suggest_switching")

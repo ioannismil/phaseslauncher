@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FormatColorText
+import androidx.compose.material.icons.outlined.Gradient
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.InstallMobile
@@ -677,6 +678,12 @@ fun SettingsScreen(
                                     stringResource(R.string.text_color),
                                     textColorLabel(prefs.homeTextColor),
                                 ) { showTextColors = true }
+                                SwitchOption(
+                                    Icons.Outlined.Gradient,
+                                    stringResource(R.string.shade_behind_text),
+                                    stringResource(R.string.shade_behind_text_summary),
+                                    checked = prefs.homeTextShade,
+                                ) { on -> onUpdatePrefs { it.copy(homeTextShade = on) } }
                             }
                         }
                     }

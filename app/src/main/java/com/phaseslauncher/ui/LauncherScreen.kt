@@ -294,7 +294,11 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
         }
     }
 
-    val wallpaperColors = rememberWallpaperContentColors(prefs.homeTextColor)
+    val automaticColors = rememberWallpaperContentColors()
+    val chosenColors = rememberWallpaperContentColors(prefs.homeTextColor)
+    val wallpaperColors = if (prefs.homeTextShade) chosenColors else chosenColors.copy(shade = Color.Transparent)
+    // The shade sits under the status bar and suits the text color; without it the wallpaper decides.
+    val barsOnWallpaperDark = if (prefs.homeTextShade) wallpaperColors.isDark else automaticColors.isDark
 
     // System-bar icons follow the wallpaper on home, and the surface color in the drawer.
     val view = LocalView.current
@@ -305,7 +309,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
     val overSurface = drawerCovers || showOnboarding == true || showSettings
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
-        val lightBars = if (overSurface) !darkTheme else wallpaperColors.isDark
+        val lightBars = if (overSurface) !darkTheme else barsOnWallpaperDark
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = lightBars
             isAppearanceLightNavigationBars = lightBars
