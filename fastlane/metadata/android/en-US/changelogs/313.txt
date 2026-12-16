@@ -1,0 +1,5 @@
+• Settings → Appearance → Shade behind text: a soft gradient behind the clock and dock keeps them readable on busy wallpapers. On by default.
+
+• Text on the wallpaper (clock, date, labels) has a stronger, tighter shadow.
+
+• A light custom text color, such as yellow, got a white shadow and dark status bar icons, which made it hard to read. It now gets a dark shadow, like white text.
