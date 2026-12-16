@@ -365,6 +365,7 @@ fun AppDrawer(
                                 AppTileWithMenu(
                                     app = app,
                                     labelStyle = drawerLabelStyle(),
+                                    labelLines = DRAWER_LABEL_LINES,
                                     onClick = { bounds -> onLaunch(app, bounds) },
                                     menuState = menuState,
                                     actions = {
@@ -397,6 +398,7 @@ fun AppDrawer(
                                             labelStyle = if (inRow) listLabelStyle() else drawerLabelStyle(),
                                             iconSize = if (inRow) ListIconSize else 56.dp,
                                             inRow = inRow,
+                                            labelLines = DRAWER_LABEL_LINES,
                                             onClick = { bounds -> onLaunch(app, bounds) },
                                             menuState = menuState,
                                             actions = { appActions(app) },
@@ -416,6 +418,7 @@ fun AppDrawer(
                                         labelStyle = if (inRow) listLabelStyle() else drawerLabelStyle(),
                                         iconSize = if (inRow) ListIconSize else 56.dp,
                                         inRow = inRow,
+                                        labelLines = DRAWER_LABEL_LINES,
                                         onClick = { bounds -> onLaunch(app, bounds) },
                                         menuState = menuState,
                                         actions = {
@@ -483,7 +486,7 @@ private fun PagedGrid(
     tile: @Composable (AppInfo) -> Unit,
 ) {
     val labelLine = with(LocalDensity.current) { drawerLabelStyle().lineHeight.toDp() }
-    val tileHeight = 56.dp + TilePadding.vertical * 2 + TilePadding.labelGap + labelLine
+    val tileHeight = 56.dp + TilePadding.vertical * 2 + TilePadding.labelGap + labelLine * DRAWER_LABEL_LINES
     val currentSwipe = rememberUpdatedState(swipe)
     val pullState = rememberDraggableState { delta -> currentSwipe.value.dragBy(delta) }
     BoxWithConstraints(
@@ -558,6 +561,9 @@ private fun PageDots(pagerState: PagerState, modifier: Modifier = Modifier) {
 }
 
 private val PageDotsHeight = 28.dp
+
+/** Long names wrap onto a second line instead of being cut off; every tile keeps room for two. */
+private const val DRAWER_LABEL_LINES = 2
 
 private val ListIconSize = 40.dp
 

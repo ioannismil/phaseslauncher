@@ -81,7 +81,6 @@
     <string name="applied_when_you_switch_to_this_theme">Applied when you switch to this phase</string>
     <string name="applies_while_this_phase_is_on_to_apps_opened_fr">Applies while this phase is on, to apps opened from Phases.</string>
     <string name="apps">Apps</string>
-    <string name="apps_1_selected">Apps · 1 selected</string>
     <string name="apps_for_a_phase">Apps for a phase</string>
     <string name="apps_travel_by_name_whoever_adds_it_gets_the_app">Apps travel by name: whoever adds it gets the apps they have installed, and a list of the rest.</string>
     <string name="ask_first">Ask first</string>
@@ -571,7 +570,7 @@
     <string name="their_apps_go_straight_onto_the_phase">Their apps go straight onto the phase</string>
     <string name="theme_name">Phase name</string>
     <string name="theme_switcher">Phase switcher</string>
-    <string name="theme_switcher_side_themes_setup">Phase switcher side, phases, setup</string>
+    <string name="theme_switcher_side_themes_setup">Phases, home screen, drawer and gestures</string>
     <string name="theme_wallpaper">Phase wallpaper</string>
     <string name="themed_icons">Themed icons</string>
     <string name="themes">Phases</string>
@@ -621,7 +620,6 @@
     <string name="when_headphones_are_connected">When headphones are connected</string>
     <string name="when_it_switches_and_how">When it switches, and how</string>
     <string name="when_the_conditions_end">When the conditions end</string>
-    <string name="when_this_theme_is_on">When this phase is on</string>
     <string name="when_time_s_up">When time\'s up</string>
     <string name="which_theme_should_it_go_on">Which phase should it go on?</string>
     <string name="while_charging">While charging</string>
@@ -752,10 +750,6 @@
         <item quantity="one">and %1$d more</item>
         <item quantity="other">and %1$d more</item>
     </plurals>
-    <plurals name="apps_selected">
-        <item quantity="one">Apps · %1$d selected</item>
-        <item quantity="other">Apps · %1$d selected</item>
-    </plurals>
     <string name="drawer_layout">Layout</string>
     <string name="drawer_layout_grid">Grid</string>
     <string name="drawer_layout_list">List</string>
@@ -795,4 +789,11 @@
         <item quantity="one">%d column</item>
         <item quantity="other">%d columns</item>
     </plurals>
+    <string name="dock_and_sound">Dock &amp; sound</string>
+    <string name="start_from">Start from</string>
+    <string name="phase_tab_details">Details</string>
+    <string name="phase_tab_apps">Apps (%1$d)</string>
+    <string name="phase_tab_behavior">Behavior</string>
+    <string name="phase_apps_in_phase">In this phase</string>
+    <string name="phase_apps_other">Other apps</string>
 </resources>

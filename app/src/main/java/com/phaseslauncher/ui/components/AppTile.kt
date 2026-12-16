@@ -95,10 +95,12 @@ fun AppTile(
     showLabel: Boolean = true,
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
     inRow: Boolean = false,
+    labelLines: Int = 1,
 ) {
     LauncherTile(
         label = app.label,
         inRow = inRow,
+        labelLines = labelLines,
         accessibilityActions = accessibilityActions,
         labelStyle = labelStyle,
         onClick = onClick,
@@ -128,6 +130,8 @@ fun LauncherTile(
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
     /** The label beside the icon, as in the drawer's list layout, instead of under it. */
     inRow: Boolean = false,
+    /** Lines the label under the icon takes; tiles with the same value line up in a grid. */
+    labelLines: Int = 1,
     icon: @Composable () -> Unit,
 ) {
     val res = LocalResources.current
@@ -202,7 +206,8 @@ fun LauncherTile(
             Text(
                 text = label,
                 style = labelStyle,
-                maxLines = 1,
+                maxLines = labelLines,
+                minLines = labelLines,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -233,6 +238,7 @@ fun AppTileWithMenu(
     menuState: AppMenuState = rememberAppMenuState(),
     accessibilityActions: List<CustomAccessibilityAction> = emptyList(),
     inRow: Boolean = false,
+    labelLines: Int = 1,
 ) {
     val expanded = menuState.openKey == app.key
     val shortcutHost = LocalShortcutHost.current
@@ -258,6 +264,7 @@ fun AppTileWithMenu(
             showLabel = showLabel,
             accessibilityActions = accessibilityActions,
             inRow = inRow,
+            labelLines = labelLines,
         )
     }
 }
