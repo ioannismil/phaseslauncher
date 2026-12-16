@@ -4,6 +4,16 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Changed
+
+- The phase editor is split into Details, Apps and Behavior tabs, with its options on cards like Settings. A badge at the top shows the phase's icon and color as you change them.
+- In the phase editor, apps already in the phase are listed first, under "In this phase".
+- The menu from long-pressing the home screen uses the same card style as Settings and opens fully, so Launcher settings is always visible.
+
+### Fixed
+
+- Long app names in the app drawer wrap onto a second line instead of being cut off.
+
 ## [0.3.10] - 2026-12-15
 
 ### Changed

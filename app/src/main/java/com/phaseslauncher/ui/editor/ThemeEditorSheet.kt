@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,8 +18,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,12 +37,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,8 +58,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -75,6 +81,10 @@ import com.phaseslauncher.data.themes.ThemeDraft
 import com.phaseslauncher.data.themes.ThemeIconKey
 import com.phaseslauncher.data.themes.ThemePreset
 import com.phaseslauncher.ui.components.AppIcon
+import com.phaseslauncher.ui.settings.GroupHeader
+import com.phaseslauncher.ui.settings.groupItemShape
+import com.phaseslauncher.ui.settings.settingsBackgroundColor
+import com.phaseslauncher.ui.settings.settingsCardColor
 import com.phaseslauncher.ui.theme.SheetBarsFollowTheme
 import com.phaseslauncher.ui.theme.contentColorOn
 import com.phaseslauncher.ui.theme.imageVector
@@ -138,10 +148,19 @@ fun ThemeEditorSheet(
         onSave(ThemeDraft(name.trim(), icon, color, kept + added, wallpaperPath, soundProfile, ownDock, rules, iconPack, gridLayout, automation, focus))
     }
 
+    var tab by rememberSaveable { mutableIntStateOf(TAB_DETAILS) }
+    // Apps in the phase come first. The order is taken when the list is shown or searched, not on
+    // every tap, so a row doesn't jump away from under the finger.
+    val appOrder = remember(allApps, query, tab) {
+        val chosen = selected.toSet()
+        visibleApps.partition { it.key in chosen }
+    }
+
     ModalBottomSheet(
         properties = sheetProperties(),
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = settingsBackgroundColor(),
     ) {
         SheetBarsFollowTheme()
         Column(
@@ -150,82 +169,104 @@ fun ThemeEditorSheet(
                 .navigationBarsPadding()
                 .imePadding(),
         ) {
-            LazyColumn(Modifier.weight(1f)) {
-                item(key = "details") {
-                    ThemeDetails(
-                        isNew = isNew,
-                        title = title,
-                        onShare = onShare,
-                        name = name,
-                        onNameChange = { name = it.take(MAX_NAME_LENGTH) },
-                        icon = icon,
-                        onIconChange = { icon = it },
-                        color = color,
-                        onColorChange = { color = it },
-                        onPreset = { preset ->
-                            name = res.getString(preset.nameRes)
-                            icon = preset.icon
-                            color = preset.accentColor
-                            // The preset's starting rules, sound and matching apps; all can be changed below.
-                            rules = preset.rules.map { RuleSetting(it) }
-                            automation = preset.automation
-                            soundProfile = preset.soundProfile
-                            if (selected.isEmpty()) selected.addAll(preset.suggest(allApps).map { it.key })
-                        },
+            EditorHeader(
+                title = title ?: if (isNew) stringResource(R.string.new_theme) else stringResource(R.string.edit_theme),
+                name = name,
+                icon = icon,
+                color = color,
+                onShare = onShare,
+            )
+            // Folders and pinned shortcuts are kept but not counted; only apps are listed here.
+            val appCount = selected.count(ItemKeys::isApp)
+            SecondaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
+                listOf(
+                    stringResource(R.string.phase_tab_details),
+                    if (appCount == 0) stringResource(R.string.apps) else stringResource(R.string.phase_tab_apps, appCount),
+                    stringResource(R.string.phase_tab_behavior),
+                ).forEachIndexed { index, label ->
+                    Tab(
+                        selected = tab == index,
+                        onClick = { tab = index },
+                        text = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
-                item(key = "extras") {
-                    ThemeExtras(
-                        env = env,
-                        wallpaperPath = wallpaperPath,
-                        onWallpaperChange = { wallpaperPath = it },
-                        ownDock = ownDock,
-                        onOwnDockChange = { ownDock = it },
-                        soundProfile = soundProfile,
-                        onSoundProfileChange = { soundProfile = it },
-                        rules = rules,
-                        onRulesChange = { rules = it },
-                        automation = automation,
-                        onAutomationChange = { automation = it },
-                        focus = focus,
-                        onFocusChange = { focus = it },
-                        allApps = allApps,
-                        iconPack = iconPack,
-                        onIconPackChange = { iconPack = it },
-                        gridLayout = gridLayout,
-                        onGridLayoutChange = { gridLayout = it },
-                    )
-                }
-                item(key = "appsHeader") {
-                    Column(Modifier.padding(horizontal = 24.dp)) {
-                        // Folders and pinned shortcuts are kept but not counted; only apps are listed here.
-                        val appCount = selected.count(ItemKeys::isApp)
-                        SectionTitle(
-                            when (appCount) {
-                                0 -> stringResource(R.string.apps)
-                                1 -> stringResource(R.string.apps_1_selected)
-                                else -> pluralStringResource(R.plurals.apps_selected, appCount, appCount)
-                            },
-                        )
-                        OutlinedTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = { Text(stringResource(R.string.search_apps)) },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                            singleLine = true,
-                            shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(8.dp))
+            }
+
+            val inPhaseTitle = stringResource(R.string.phase_apps_in_phase)
+            val othersTitle = if (appOrder.first.isEmpty()) stringResource(R.string.all_apps) else stringResource(R.string.phase_apps_other)
+            key(tab) {
+                LazyColumn(
+                    Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    when (tab) {
+                        TAB_DETAILS -> item(key = "details") {
+                            Column {
+                                ThemeDetails(
+                                    isNew = isNew,
+                                    name = name,
+                                    onNameChange = { name = it.take(MAX_NAME_LENGTH) },
+                                    icon = icon,
+                                    onIconChange = { icon = it },
+                                    color = color,
+                                    onColorChange = { color = it },
+                                    onPreset = { preset ->
+                                        name = res.getString(preset.nameRes)
+                                        icon = preset.icon
+                                        color = preset.accentColor
+                                        // The preset's starting rules, sound and matching apps; all can be changed below.
+                                        rules = preset.rules.map { RuleSetting(it) }
+                                        automation = preset.automation
+                                        soundProfile = preset.soundProfile
+                                        if (selected.isEmpty()) selected.addAll(preset.suggest(allApps).map { it.key })
+                                    },
+                                )
+                                ThemeLookExtras(
+                                    env = env,
+                                    wallpaperPath = wallpaperPath,
+                                    onWallpaperChange = { wallpaperPath = it },
+                                    ownDock = ownDock,
+                                    onOwnDockChange = { ownDock = it },
+                                    soundProfile = soundProfile,
+                                    onSoundProfileChange = { soundProfile = it },
+                                    iconPack = iconPack,
+                                    onIconPackChange = { iconPack = it },
+                                    gridLayout = gridLayout,
+                                    onGridLayoutChange = { gridLayout = it },
+                                )
+                            }
+                        }
+
+                        TAB_APPS -> {
+                            item(key = "search") {
+                                OutlinedTextField(
+                                    value = query,
+                                    onValueChange = { query = it },
+                                    placeholder = { Text(stringResource(R.string.search_apps)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                    singleLine = true,
+                                    shape = CircleShape,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                )
+                            }
+                            val (inPhase, others) = appOrder
+                            appGroup("inPhase", inPhaseTitle, inPhase, folderMembers, selected)
+                            appGroup("others", othersTitle, others, folderMembers, selected)
+                        }
+
+                        else -> item(key = "behavior") {
+                            ThemeBehaviorExtras(
+                                env = env,
+                                rules = rules,
+                                onRulesChange = { rules = it },
+                                automation = automation,
+                                onAutomationChange = { automation = it },
+                                focus = focus,
+                                onFocusChange = { focus = it },
+                                allApps = allApps,
+                            )
+                        }
                     }
-                }
-                items(visibleApps, key = { it.key }) { app ->
-                    AppCheckRow(
-                        app = app,
-                        folder = folderMembers[app.key],
-                        checked = app.key in selected,
-                        onCheckedChange = { if (it) selected += app.key else selected -= app.key },
-                    )
                 }
             }
 
@@ -246,12 +287,68 @@ fun ThemeEditorSheet(
     }
 }
 
+/** The sheet's title, beside a badge of the phase as it will look in the switcher. */
+@Composable
+private fun EditorHeader(title: String, name: String, icon: ThemeIconKey, color: Int, onShare: (() -> Unit)?) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(48.dp).clip(CircleShape).background(Color(color)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon.imageVector, contentDescription = null, tint = contentColorOn(Color(color)))
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (name.isNotBlank() && name != title) {
+                Text(
+                    name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (onShare != null) {
+            TextButton(onClick = onShare) {
+                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.size(8.dp))
+                Text(stringResource(R.string.share))
+            }
+        }
+    }
+}
+
+/** A heading and [apps] as one group of cards, each with a checkbox. */
+private fun LazyListScope.appGroup(
+    key: String,
+    title: String,
+    apps: List<AppInfo>,
+    folderMembers: Map<String, String>,
+    selected: SnapshotStateList<String>,
+) {
+    if (apps.isEmpty()) return
+    item(key = "$key-header") { GroupHeader(title) }
+    itemsIndexed(apps, key = { _, app -> app.key }) { index, app ->
+        AppCheckRow(
+            app = app,
+            folder = folderMembers[app.key],
+            checked = app.key in selected,
+            shape = groupItemShape(index, apps.size),
+            onCheckedChange = { if (it) selected += app.key else selected -= app.key },
+            modifier = Modifier.padding(bottom = 2.dp),
+        )
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ThemeDetails(
     isNew: Boolean,
-    title: String?,
-    onShare: (() -> Unit)?,
     name: String,
     onNameChange: (String) -> Unit,
     icon: ThemeIconKey,
@@ -260,25 +357,13 @@ private fun ThemeDetails(
     onColorChange: (Int) -> Unit,
     onPreset: (ThemePreset) -> Unit,
 ) {
-    Column(Modifier.padding(horizontal = 24.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                title ?: if (isNew) stringResource(R.string.new_theme) else stringResource(R.string.edit_theme),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f),
-            )
-            if (onShare != null) {
-                TextButton(onClick = onShare) {
-                    Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.size(8.dp))
-                    Text(stringResource(R.string.share))
-                }
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-
+    Column {
         if (isNew) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GroupHeader(stringResource(R.string.start_from))
+            FlowRow(
+                Modifier.padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 ThemeDefaults.Presets.forEach { preset ->
                     SuggestionChip(
                         onClick = { onPreset(preset) },
@@ -299,56 +384,60 @@ private fun ThemeDetails(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        SectionTitle(stringResource(R.string.icon))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ThemeIconKey.entries.forEach { key ->
-                val isSelected = key == icon
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(if (isSelected) Color(color) else MaterialTheme.colorScheme.surfaceContainerHighest)
-                        .clickable(role = Role.RadioButton) { onIconChange(key) }
-                        .semantics {
-                            selected = isSelected
-                            contentDescription = key.name
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        key.imageVector,
-                        contentDescription = null,
-                        tint = if (isSelected) contentColorOn(Color(color)) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+        GroupHeader(stringResource(R.string.icon))
+        EditorCard {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ThemeIconKey.entries.forEach { key ->
+                    val isSelected = key == icon
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(if (isSelected) Color(color) else MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .clickable(role = Role.RadioButton) { onIconChange(key) }
+                            .semantics {
+                                selected = isSelected
+                                contentDescription = key.name
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            key.imageVector,
+                            contentDescription = null,
+                            tint = if (isSelected) contentColorOn(Color(color)) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
 
-        SectionTitle(stringResource(R.string.color))
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            ThemeDefaults.AccentColors.forEach { argb ->
-                val isSelected = argb == color
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(Color(argb))
-                        .border(
-                            width = if (isSelected) 3.dp else 0.dp,
-                            color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
-                            shape = CircleShape,
-                        )
-                        .clickable(role = Role.RadioButton) { onColorChange(argb) }
-                        .semantics { selected = isSelected },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (isSelected) Icon(Icons.Rounded.Check, contentDescription = null, tint = contentColorOn(Color(argb)))
+        GroupHeader(stringResource(R.string.color))
+        EditorCard {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ThemeDefaults.AccentColors.forEach { argb ->
+                    val isSelected = argb == color
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(Color(argb))
+                            .border(
+                                width = if (isSelected) 3.dp else 0.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                shape = CircleShape,
+                            )
+                            .clickable(role = Role.RadioButton) { onColorChange(argb) }
+                            .semantics { selected = isSelected },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isSelected) Icon(Icons.Rounded.Check, contentDescription = null, tint = contentColorOn(Color(argb)))
+                    }
                 }
             }
         }
@@ -356,12 +445,21 @@ private fun ThemeDetails(
 }
 
 @Composable
-private fun AppCheckRow(app: AppInfo, folder: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun AppCheckRow(
+    app: AppInfo,
+    folder: String?,
+    checked: Boolean,
+    shape: Shape,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
+            .clip(shape)
+            .background(settingsCardColor())
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange)
-            .padding(horizontal = 24.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AppIcon(app, size = 36.dp)
@@ -387,19 +485,11 @@ private fun AppCheckRow(app: AppInfo, folder: String?, checked: Boolean, onCheck
     }
 }
 
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 20.dp, bottom = 10.dp),
-    )
-}
-
 private val stringListSaver = listSaver<SnapshotStateList<String>, String>(
     save = { it.toList() },
     restore = { it.toMutableStateList() },
 )
 
 private const val MAX_NAME_LENGTH = 24
+private const val TAB_DETAILS = 0
+private const val TAB_APPS = 1

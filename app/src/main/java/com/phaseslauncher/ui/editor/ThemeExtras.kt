@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,6 +62,9 @@ import com.phaseslauncher.data.settings.LauncherPrefs
 import com.phaseslauncher.data.themes.SoundProfile
 import com.phaseslauncher.data.themes.ThemeLook
 import com.phaseslauncher.ui.components.label
+import com.phaseslauncher.ui.settings.CardBlock
+import com.phaseslauncher.ui.settings.GroupHeader
+import com.phaseslauncher.ui.settings.SettingsGroup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,9 +93,9 @@ class ThemeEditorEnvironment(
     val loadIconPacks: suspend () -> List<IconPackInfo>,
 )
 
-/** Wallpaper, look, dock, sound, automatic-switching and focus options of a theme. */
+/** Wallpaper, look, dock and sound options of a theme, as cards for the editor's Details tab. */
 @Composable
-fun ThemeExtras(
+fun ThemeLookExtras(
     env: ThemeEditorEnvironment,
     wallpaperPath: String?,
     onWallpaperChange: (String?) -> Unit,
@@ -99,13 +103,6 @@ fun ThemeExtras(
     onOwnDockChange: (Boolean) -> Unit,
     soundProfile: SoundProfile,
     onSoundProfileChange: (SoundProfile) -> Unit,
-    rules: List<RuleSetting>,
-    onRulesChange: (List<RuleSetting>) -> Unit,
-    automation: ThemeAutomation,
-    onAutomationChange: (ThemeAutomation) -> Unit,
-    focus: ThemeFocus,
-    onFocusChange: (ThemeFocus) -> Unit,
-    allApps: List<AppInfo>,
     iconPack: String?,
     onIconPackChange: (String?) -> Unit,
     gridLayout: String?,
@@ -118,69 +115,56 @@ fun ThemeExtras(
     var policyAccess by remember { mutableStateOf(env.hasPolicyAccess()) }
     var showSoundPicker by remember { mutableStateOf(false) }
 
-    Column(Modifier.padding(horizontal = 24.dp)) {
-        SectionTitle(stringResource(R.string.wallpaper))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WallpaperThumb(wallpaperPath)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (wallpaperPath == null) stringResource(R.string.keeps_the_current_wallpaper) else stringResource(R.string.applied_when_you_switch_to_this_theme),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row {
-                    TextButton(onClick = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                        Text(if (wallpaperPath == null) stringResource(R.string.choose_image) else stringResource(R.string.change))
+    Column {
+        GroupHeader(stringResource(R.string.wallpaper))
+        EditorCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WallpaperThumb(wallpaperPath)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (wallpaperPath == null) stringResource(R.string.keeps_the_current_wallpaper) else stringResource(R.string.applied_when_you_switch_to_this_theme),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row {
+                        TextButton(onClick = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
+                            Text(if (wallpaperPath == null) stringResource(R.string.choose_image) else stringResource(R.string.change))
+                        }
+                        if (wallpaperPath != null) TextButton(onClick = { onWallpaperChange(null) }) { Text(stringResource(R.string.remove)) }
                     }
-                    if (wallpaperPath != null) TextButton(onClick = { onWallpaperChange(null) }) { Text(stringResource(R.string.remove)) }
                 }
             }
         }
 
-        SectionTitle(stringResource(R.string.look))
-        ThemeLookOptions(env, iconPack, onIconPackChange, gridLayout, onGridLayoutChange)
+        GroupHeader(stringResource(R.string.look))
+        EditorCard { ThemeLookOptions(env, iconPack, onIconPackChange, gridLayout, onGridLayoutChange) }
 
-        SectionTitle(stringResource(R.string.dock))
-        ToggleRow(
-            title = stringResource(R.string.own_dock),
-            subtitle = if (ownDock) stringResource(R.string.this_theme_has_its_own_favorites) else stringResource(R.string.uses_the_dock_shared_by_all_themes),
-            checked = ownDock,
-            onCheckedChange = onOwnDockChange,
-        )
-
-        SectionTitle(stringResource(R.string.sound))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .clickable { showSoundPicker = true }
-                .padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.when_this_theme_is_on), style = MaterialTheme.typography.bodyLarge)
-                Text(soundProfile.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        GroupHeader(stringResource(R.string.dock_and_sound))
+        SettingsGroup {
+            CardBlock {
+                ToggleRow(
+                    title = stringResource(R.string.own_dock),
+                    subtitle = if (ownDock) stringResource(R.string.this_theme_has_its_own_favorites) else stringResource(R.string.uses_the_dock_shared_by_all_themes),
+                    checked = ownDock,
+                    onCheckedChange = onOwnDockChange,
+                )
+            }
+            CardBlock {
+                ValueRow(stringResource(R.string.sound), soundProfile.label) { showSoundPicker = true }
+                if (soundProfile.needsPolicyAccess && !policyAccess) {
+                    Text(
+                        stringResource(R.string.needs_do_not_disturb_access_to_work),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    TextButton(onClick = {
+                        env.requestPolicyAccess()
+                        policyAccess = env.hasPolicyAccess()
+                    }) { Text(stringResource(R.string.allow_access)) }
+                }
             }
         }
-        if (soundProfile.needsPolicyAccess && !policyAccess) {
-            Text(
-                stringResource(R.string.needs_do_not_disturb_access_to_work),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-            TextButton(onClick = {
-                env.requestPolicyAccess()
-                policyAccess = env.hasPolicyAccess()
-            }) { Text(stringResource(R.string.allow_access)) }
-        }
-
-        SectionTitle(stringResource(R.string.switch_automatically))
-        AutomationSection(env, rules, onRulesChange, automation, onAutomationChange)
-
-        SectionTitle(stringResource(R.string.focus))
-        FocusSection(env, focus, onFocusChange, allApps)
-        Spacer(Modifier.height(8.dp))
     }
 
     if (showSoundPicker) {
@@ -216,6 +200,26 @@ fun ThemeExtras(
             },
             confirmButton = { TextButton(onClick = { showSoundPicker = false }) { Text(stringResource(R.string.close)) } },
         )
+    }
+}
+
+/** Automatic switching and focus options of a theme, as cards for the editor's Behavior tab. */
+@Composable
+fun ThemeBehaviorExtras(
+    env: ThemeEditorEnvironment,
+    rules: List<RuleSetting>,
+    onRulesChange: (List<RuleSetting>) -> Unit,
+    automation: ThemeAutomation,
+    onAutomationChange: (ThemeAutomation) -> Unit,
+    focus: ThemeFocus,
+    onFocusChange: (ThemeFocus) -> Unit,
+    allApps: List<AppInfo>,
+) {
+    Column {
+        GroupHeader(stringResource(R.string.switch_automatically))
+        EditorCard { AutomationSection(env, rules, onRulesChange, automation, onAutomationChange) }
+        GroupHeader(stringResource(R.string.focus))
+        EditorCard { FocusSection(env, focus, onFocusChange, allApps) }
     }
 }
 
@@ -366,12 +370,8 @@ private fun WallpaperThumb(path: String?) {
     }
 }
 
+/** A card on its own, with the rounded corners of a whole group. */
 @Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 20.dp, bottom = 6.dp),
-    )
+internal fun EditorCard(content: @Composable ColumnScope.() -> Unit) {
+    SettingsGroup { CardBlock(content = content) }
 }
