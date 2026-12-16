@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 
@@ -31,14 +32,30 @@ data class WallpaperContentColors(
         /** Light content: the safe default on most wallpapers. */
         val Light = WallpaperContentColors(Color.White, Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.22f), isDark = false)
         val Dark = WallpaperContentColors(Color.Black.copy(alpha = 0.87f), Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.35f), isDark = true)
+
+        /** A color the user picked: shadow and scrim come from whichever of [Light] or [Dark] it is closer to. */
+        fun custom(argb: Int): WallpaperContentColors {
+            val color = Color(argb)
+            val base = if (color.luminance() > 0.5f) Dark else Light
+            return base.copy(content = color)
+        }
     }
 }
 
 val LocalWallpaperContent = staticCompositionLocalOf { WallpaperContentColors.Light }
 
-/** Follows the wallpaper's "supports dark text" hint (Android 12+), so text stays readable. */
+/**
+ * The user's [override] color if set; otherwise follows the wallpaper's "supports dark text" hint
+ * (Android 12+), so text stays readable.
+ */
 @Composable
-fun rememberWallpaperContentColors(): WallpaperContentColors {
+fun rememberWallpaperContentColors(override: Int? = null): WallpaperContentColors {
+    val automatic = rememberAutomaticContentColors()
+    return if (override != null) remember(override) { WallpaperContentColors.custom(override) } else automatic
+}
+
+@Composable
+private fun rememberAutomaticContentColors(): WallpaperContentColors {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return WallpaperContentColors.Light
 
     val context = LocalContext.current

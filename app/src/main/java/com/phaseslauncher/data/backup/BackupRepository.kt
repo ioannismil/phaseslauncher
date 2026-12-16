@@ -153,6 +153,7 @@ class BackupRepository(
                     .put("showThemeLabel", prefs.showThemeLabel)
                     .put("showDock", prefs.showDock)
                     .put("appearance", prefs.appearance.name)
+                    .put("homeTextColor", prefs.homeTextColor ?: JSONObject.NULL)
                     .put("suggestApps", prefs.suggestApps)
                     .put("suggestSchedules", prefs.suggestSchedules)
                     .put("suggestSwitching", prefs.suggestSwitching)
@@ -296,6 +297,11 @@ class BackupRepository(
                     showThemeLabel = s.optBoolean("showThemeLabel", current.showThemeLabel),
                     showDock = s.optBoolean("showDock", current.showDock),
                     appearance = AppearanceMode.entries.firstOrNull { it.name == s.optString("appearance") } ?: current.appearance,
+                    homeTextColor = when {
+                        !s.has("homeTextColor") -> current.homeTextColor
+                        s.isNull("homeTextColor") -> null
+                        else -> s.optInt("homeTextColor")
+                    },
                     suggestApps = s.optBoolean("suggestApps", current.suggestApps),
                     suggestSchedules = s.optBoolean("suggestSchedules", current.suggestSchedules),
                     suggestSwitching = s.optBoolean("suggestSwitching", current.suggestSwitching),

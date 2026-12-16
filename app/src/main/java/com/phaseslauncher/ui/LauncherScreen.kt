@@ -294,7 +294,7 @@ fun LauncherScreen(viewModel: LauncherViewModel, startWidgetAdd: (AppWidgetProvi
         }
     }
 
-    val wallpaperColors = rememberWallpaperContentColors()
+    val wallpaperColors = rememberWallpaperContentColors(prefs.homeTextColor)
 
     // System-bar icons follow the wallpaper on home, and the surface color in the drawer.
     val view = LocalView.current

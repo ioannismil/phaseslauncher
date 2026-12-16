@@ -357,6 +357,7 @@ private fun ThemeDetails(
     onColorChange: (Int) -> Unit,
     onPreset: (ThemePreset) -> Unit,
 ) {
+    var pickingColor by rememberSaveable { mutableStateOf(false) }
     Column {
         if (isNew) {
             GroupHeader(stringResource(R.string.start_from))
@@ -439,7 +440,22 @@ private fun ThemeDetails(
                         if (isSelected) Icon(Icons.Rounded.Check, contentDescription = null, tint = contentColorOn(Color(argb)))
                     }
                 }
+                CustomColorSwatch(
+                    color = color,
+                    isCustom = color !in ThemeDefaults.AccentColors,
+                    onClick = { pickingColor = true },
+                )
             }
+        }
+        if (pickingColor) {
+            ColorPickerDialog(
+                initial = color,
+                onPick = {
+                    pickingColor = false
+                    onColorChange(it)
+                },
+                onDismiss = { pickingColor = false },
+            )
         }
     }
 }
