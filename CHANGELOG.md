@@ -4,6 +4,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-16
+
 ### Added
 
 - A color picker for a phase's accent color: the swatch after the presets lets you choose any color by hue, saturation and brightness, or type its hex code.
@@ -138,7 +140,8 @@ The changes people will notice in each release. The format follows [Keep a Chang
 - A drawer with search for apps, contacts and settings, plus a calculator and unit conversions. It also has work profile and Private Space tabs, hidden apps, icon packs and themed icons.
 - Suggestions learned on the phone: apps to add to a phase, schedules to set and phases to switch to.
 
-[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.11...HEAD
+[Unreleased]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.12...HEAD
+[0.3.12]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.11...v0.3.12
 [0.3.11]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.10...v0.3.11
 [0.3.10]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.9...v0.3.10
 [0.3.9]: https://github.com/ioannismil/phaseslauncher/compare/v0.3.8...v0.3.9

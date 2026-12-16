@@ -1,0 +1,3 @@
+• A color picker for a phase's accent color: the swatch after the presets lets you choose any color by hue, saturation and brightness, or type its hex code.
+• Settings → Appearance → Text color sets the color of the clock, date, app labels and phase name on the wallpaper: automatic (as before), white, black, or any color from the picker. It's included in backups.
+…
